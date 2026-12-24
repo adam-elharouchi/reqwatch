@@ -1,0 +1,75 @@
+# Suggested companies. Adam: delete about 20 lines to get to ~50.
+# Every board answered with open jobs on 2026-12-23.
+# jobs = open jobs; boston = location mentions Boston/Cambridge/Somerville;
+# early = title looks like an intern/new grad/associate job in one of the four families (rough keyword match).
+companies:
+  - {name: "Veeva", ats: lever, token: veeva}  # jobs 869, boston 224, early 11
+  - {name: "Formlabs", ats: greenhouse, token: formlabs}  # jobs 303, boston 166, early 3
+  - {name: "Klaviyo", ats: greenhouse, token: klaviyo}  # jobs 114, boston 64, early 0
+  - {name: "Anduril", ats: greenhouse, token: andurilindustries}  # jobs 2650, boston 57, early 23
+  - {name: "Anthropic", ats: greenhouse, token: anthropic}  # jobs 737, boston 40, early 1
+  - {name: "Datadog", ats: greenhouse, token: datadog}  # jobs 380, boston 40, early 0
+  - {name: "CarGurus", ats: greenhouse, token: cargurus}  # jobs 42, boston 36, early 1
+  - {name: "Zoox", ats: lever, token: zoox}  # jobs 284, boston 18, early 5
+  - {name: "MongoDB", ats: greenhouse, token: mongodb}  # jobs 445, boston 18, early 1
+  - {name: "Benchling", ats: ashby, token: benchling}  # jobs 56, boston 11, early 0
+  - {name: "HubSpot", ats: greenhouse, token: hubspotjobs}  # jobs 33, boston 8, early 0
+  - {name: "Oscar Health", ats: greenhouse, token: oscar}  # jobs 161, boston 7, early 8
+  - {name: "EverQuote", ats: greenhouse, token: everquote}  # jobs 13, boston 7, early 0
+  - {name: "Toast", ats: greenhouse, token: toast}  # jobs 314, boston 7, early 0
+  - {name: "Braze", ats: greenhouse, token: braze}  # jobs 389, boston 6, early 0
+  - {name: "Databricks", ats: greenhouse, token: databricks}  # jobs 725, boston 5, early 4
+  - {name: "Snowflake", ats: ashby, token: snowflake}  # jobs 400, boston 5, early 1
+  - {name: "Roku", ats: greenhouse, token: roku}  # jobs 93, boston 5, early 0
+  - {name: "Harvey", ats: ashby, token: harvey}  # jobs 324, boston 4, early 0
+  - {name: "Decagon", ats: ashby, token: decagon}  # jobs 86, boston 2, early 0
+  - {name: "ElevenLabs", ats: ashby, token: elevenlabs}  # jobs 74, boston 2, early 0
+  - {name: "Ramp", ats: ashby, token: ramp}  # jobs 178, boston 1, early 5
+  - {name: "SpaceX", ats: greenhouse, token: spacex}  # jobs 3631, boston 1, early 2
+  - {name: "Mercury", ats: greenhouse, token: mercury}  # jobs 55, boston 1, early 0
+  - {name: "Flexport", ats: greenhouse, token: flexport}  # jobs 230, boston 0, early 26
+  - {name: "Stripe", ats: greenhouse, token: stripe}  # jobs 726, boston 0, early 18
+  - {name: "Lyft", ats: greenhouse, token: lyft}  # jobs 155, boston 0, early 10
+  - {name: "Point72", ats: greenhouse, token: point72}  # jobs 195, boston 0, early 7
+  - {name: "Robinhood", ats: greenhouse, token: robinhood}  # jobs 217, boston 0, early 7
+  - {name: "Verkada", ats: greenhouse, token: verkada}  # jobs 364, boston 0, early 7
+  - {name: "Palantir", ats: lever, token: palantir}  # jobs 315, boston 0, early 6
+  - {name: "Brex", ats: greenhouse, token: brex}  # jobs 281, boston 0, early 5
+  - {name: "Coinbase", ats: greenhouse, token: coinbase}  # jobs 216, boston 0, early 5
+  - {name: "Waymo", ats: greenhouse, token: waymo}  # jobs 306, boston 0, early 5
+  - {name: "Pinterest", ats: greenhouse, token: pinterest}  # jobs 130, boston 0, early 4
+  - {name: "Cloudflare", ats: greenhouse, token: cloudflare}  # jobs 543, boston 0, early 3
+  - {name: "Affirm", ats: greenhouse, token: affirm}  # jobs 203, boston 0, early 2
+  - {name: "Celonis", ats: greenhouse, token: celonis}  # jobs 249, boston 0, early 2
+  - {name: "Jump Trading", ats: greenhouse, token: jumptrading}  # jobs 57, boston 0, early 2
+  - {name: "Airbnb", ats: greenhouse, token: airbnb}  # jobs 198, boston 0, early 1
+  - {name: "Akuna Capital", ats: greenhouse, token: akunacapital}  # jobs 31, boston 0, early 1
+  - {name: "Dropbox", ats: greenhouse, token: dropbox}  # jobs 82, boston 0, early 1
+  - {name: "Duolingo", ats: greenhouse, token: duolingo}  # jobs 61, boston 0, early 1
+  - {name: "Figma", ats: greenhouse, token: figma}  # jobs 152, boston 0, early 1
+  - {name: "Hudson River Trading", ats: greenhouse, token: wehrtyou}  # jobs 80, boston 0, early 1
+  - {name: "IMC Trading", ats: greenhouse, token: imc}  # jobs 141, boston 0, early 1
+  - {name: "Instacart", ats: greenhouse, token: instacart}  # jobs 66, boston 0, early 1
+  - {name: "Asana", ats: greenhouse, token: asana}  # jobs 114, boston 0, early 0
+  - {name: "Betterment", ats: greenhouse, token: betterment}  # jobs 15, boston 0, early 0
+  - {name: "Block", ats: greenhouse, token: block}  # jobs 175, boston 0, early 0
+  - {name: "Carta", ats: greenhouse, token: carta}  # jobs 62, boston 0, early 0
+  - {name: "Chime", ats: greenhouse, token: chime}  # jobs 74, boston 0, early 0
+  - {name: "Clay", ats: ashby, token: claylabs}  # jobs 54, boston 0, early 0
+  - {name: "Discord", ats: greenhouse, token: discord}  # jobs 27, boston 0, early 0
+  - {name: "Faire", ats: greenhouse, token: faire}  # jobs 68, boston 0, early 0
+  - {name: "FanDuel", ats: greenhouse, token: fanduel}  # jobs 102, boston 0, early 0
+  - {name: "Gusto", ats: greenhouse, token: gusto}  # jobs 84, boston 0, early 0
+  - {name: "Jane Street", ats: greenhouse, token: janestreet}  # jobs 212, boston 0, early 0
+  - {name: "Justworks", ats: greenhouse, token: justworks}  # jobs 90, boston 0, early 0
+  - {name: "Notion", ats: ashby, token: notion}  # jobs 174, boston 0, early 0
+  - {name: "OpenAI", ats: ashby, token: openai}  # jobs 888, boston 0, early 0
+  - {name: "Perplexity", ats: ashby, token: perplexity}  # jobs 152, boston 0, early 0
+  - {name: "Plaid", ats: ashby, token: plaid}  # jobs 125, boston 0, early 0
+  - {name: "Reddit", ats: greenhouse, token: reddit}  # jobs 170, boston 0, early 0
+  - {name: "Ro", ats: lever, token: ro}  # jobs 52, boston 0, early 0
+  - {name: "Scale AI", ats: greenhouse, token: scaleai}  # jobs 147, boston 0, early 0
+  - {name: "Sierra", ats: ashby, token: sierra}  # jobs 194, boston 0, early 0
+  - {name: "SoFi", ats: greenhouse, token: sofi}  # jobs 71, boston 0, early 0
+  - {name: "Tripadvisor", ats: greenhouse, token: tripadvisor}  # jobs 25, boston 0, early 0
+  - {name: "Vanta", ats: ashby, token: vanta}  # jobs 39, boston 0, early 0
