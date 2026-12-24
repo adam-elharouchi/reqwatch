@@ -5,5 +5,5 @@ subscribers:
   - email: $ADMIN_EMAIL
     confirmed_at:
     families: [DATA_ANALYTICS]
-    levels: [NEW_GRAD]
+    levels: [NEW_GRAD, MID] # MID is every title with no level word, like "Data Analyst"
     buckets: [BOSTON, NYC, SF_BAY, DC, CHICAGO, SEATTLE, OTHER_US, REMOTE_US]

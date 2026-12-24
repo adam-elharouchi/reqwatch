@@ -32,6 +32,7 @@ A pipeline in GitHub Actions that emails Adam twice a day. There is no web app, 
 ## §1 Users and success · Status: ☐
 
 1. **Decided — users:** AEH (Adam), OB, NS and YC. All four want new grad Data & Analytics jobs.
+   - **Decided 2026-12-23:** Adam's filter also takes MID, so titles with no level word ("Data Analyst") are sent. Accepted cost: some will ask for experience.
 2. **Decided — today:** Adam checks career pages by hand and sees a job about a week after it goes up.
 3. **Decided — promise:** "Hear about new jobs at your target companies within a day, not a week." **Worst email:** the same job again.
    - Known tension: labelled reposts are still sent (§4.2), so a reader can see a job twice.
@@ -338,7 +339,7 @@ A pipeline in GitHub Actions that emails Adam twice a day. There is no web app, 
 
 The build follows the current rule in each case.
 
-1. **Too few matches (§1).** On 2026-12-23 a rough keyword check of 20,465 open jobs found 9 new grad Data & Analytics jobs, none published in the last 7 days. Current rule: a title with no level word is MID, so it isn't sent.
+1. **Too few matches (§1).** On 2026-12-23 a rough keyword check of 20,465 open jobs found 9 new grad Data & Analytics jobs, none published in the last 7 days. **Answered 2026-12-23:** Adam's filter now includes MID.
 2. **Dead boards (§2).** Nothing reports a board that fails for days. Current rule: its jobs stay open.
 3. **Late matches (§3).** A job that only matches after a rule is fixed is never sent. Current rule: "new" depends only on `first_seen_at`.
 
