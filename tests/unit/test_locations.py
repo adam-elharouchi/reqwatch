@@ -38,6 +38,17 @@ from reqwatch.locations import location_buckets, location_key
         ("Remote - New York", {"NYC", "REMOTE_US"}),
         ("Remote - TX", {"REMOTE_US"}),
         ("San Francsico", {"SF_BAY"}),
+        ("SF, NYC, CHI, ATL, SEA", {"SF_BAY", "NYC", "CHICAGO", "SEATTLE", "OTHER_US"}),
+        ("Ho Chi Minh City, Vietnam", {"NON_US"}),
+        ("DC", {"DC"}),
+        ("DC Office | Seattle Office", {"DC", "SEATTLE"}),
+        ("Needham- MA", {"BOSTON"}),
+        ("Lexington, Massachusetts, United States", {"BOSTON"}),
+        ("Lexington, KY", {"OTHER_US"}),
+        # Cloudflare: the city with the way of working after it
+        ("Austin, TX (Hybrid) | New York, NY (Hybrid)", {"OTHER_US", "NYC"}),
+        ("US (Distributed)", {"REMOTE_US"}),
+        ("London, UK (Hybrid)", {"NON_US"}),
         # Nothing to go on
         ("N/A", {"UNKNOWN"}),
         ("", {"UNKNOWN"}),

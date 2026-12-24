@@ -85,7 +85,7 @@ reqwatch/
 ├── README.md
 ├── docker-compose.yml
 ├── config/companies.yaml         # name, ats, token, (region for Lever EU)
-├── config/subscribers.yaml       # Adam's address only while the repo is public (ADR-0006)
+├── config/subscribers.yaml       # one entry; the address itself comes from ADMIN_EMAIL (ADR-0006)
 ├── docs/
 │   ├── adr/
 │   ├── classify.md               # rules; draft by Claude
@@ -100,8 +100,10 @@ reqwatch/
 │   ├── dedupe.py                 # repost detection (pure)
 │   ├── classify.py               # title → family, level (pure)
 │   ├── ingest.py                 # one run: fetch → normalize → upsert → mark closed
+│   ├── store.py                  # saves a run: new, changed, closed, reposted
+│   ├── subscribers.py            # consent file → database, unsubscribe
 │   ├── match.py                  # subscriber filters × new postings (pure)
-│   ├── digest/                   # build.py (pure), render (html + text templates), send.py
+│   ├── digest/                   # slots.py, build.py, render.py (pure), send.py, deliver.py
 │   ├── db/                       # migrations/, migrate.py, queries
 │   ├── stats.py                  # builds the static stats page for GitHub Pages
 │   ├── web/                      # not in this version
@@ -125,9 +127,10 @@ python -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"
 python -m reqwatch.db.migrate
 python -m reqwatch.companies verify          # every token in companies.yaml returns 200 + ≥0 jobs
-python -m reqwatch.ingest --once             # one full run
-python -m reqwatch.ingest --once --dry-run   # fetch + diff, no writes, no email
-python -m reqwatch.digest --to-self          # render + send a digest only to ADMIN_EMAIL
+python -m reqwatch.ingest --once             # one full run: save, then send any due digest
+python -m reqwatch.ingest --once --dry-run   # fetch + report, no writes, no email
+python -m reqwatch.digest --to-self          # send the due digest now, without a new ingest
+python -m reqwatch.subscribers unsubscribe ADDRESS
 python -m reqwatch.eval                      # classifier accuracy vs titles.json
 # flask --app reqwatch.web.app run --port 5002   # not in this version
 pytest

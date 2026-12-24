@@ -36,16 +36,19 @@ _STATE_CODE = re.compile(
 )
 
 _METROS: dict[str, str] = {
-    BOSTON: _any("boston,cambridge,somerville,waltham,quincy"),
+    BOSTON: _any("boston,cambridge,somerville,waltham,quincy")
+    # These towns share a name with places elsewhere, so they need the state.
+    + r"|(?:bedford|billerica|burlington|framingham|lexington|needham|newton|roxbury|watertown"
+    r"|woburn)(?:, ?| ?- ?| )(?:ma|massachusetts)",
     NYC: _any("new york city,nyc,manhattan,brooklyn"),
     SF_BAY: r"san fran\w*|"  # boards misspell it: "San Francsico", "San Fransisco"
     + _any(
-        "sf,bay area,palo alto,menlo park,mountain view,sunnyvale,santa clara,san jose,san mateo,"
-        "foster city,redwood city,oakland,fremont,cupertino"
+        "sf,ssf,bay area,palo alto,menlo park,mountain view,sunnyvale,santa clara,san jose,"
+        "san mateo,foster city,redwood city,oakland,fremont,cupertino"
     ),
-    DC: r"washington,? d\.?c\.?|district of columbia|us-dc",
-    CHICAGO: _any("chicago,us-chi"),
-    SEATTLE: _any("seattle,bellevue,redmond,kirkland,us-sea"),
+    DC: r"washington,? d\.?c\.?|district of columbia|dc",
+    CHICAGO: r"chicago|chi(?! minh)",
+    SEATTLE: _any("seattle,sea,bellevue,redmond,kirkland"),
 }
 _METRO = {bucket: _words(pattern) for bucket, pattern in _METROS.items()}
 _METRO_WITH_STATE = re.compile(
@@ -55,7 +58,7 @@ _METRO_WITH_STATE = re.compile(
 
 _OTHER_US_CITY = _words(
     _any(
-        "atlanta,austin,baltimore,boulder,charlotte,columbus,costa mesa,dallas,denver,detroit,"
+        "atl,atlanta,austin,baltimore,boulder,charlotte,columbus,costa mesa,dallas,denver,detroit,"
         "houston,indianapolis,las vegas,los angeles,miami,minneapolis,nashville,orlando,"
         "philadelphia,phoenix,pittsburgh,portland,raleigh,sacramento,salt lake city,san diego,"
         "st. louis,tampa,tysons,west palm beach"
@@ -79,11 +82,11 @@ _FOREIGN_CITY = _words(
         "abu dhabi,alberta,amsterdam,auckland,bangalore,bangkok,barcelona,beijing,belgrade,"
         "bengaluru,berlin,bogota,bogotá,brisbane,british columbia,brussels,bucharest,budapest,"
         "buenos aires,calgary,cdmx,chennai,copenhagen,cork,cracow,delhi,doha,dubai,dublin,"
-        "edinburgh,frankfurt,geneva,gurgaon,gurugram,hamburg,helsinki,hyderabad,istanbul,jakarta,"
+        "edinburgh,frankfurt,geneva,gurgaon,gurugram,hamburg,helsinki,hyderabad,istanbul,jakarta,kitchener,"
         "krakow,kraków,kuala lumpur,lisbon,london,luxembourg,madrid,manila,melbourne,milan,"
         "montreal,montréal,mumbai,munich,noida,ontario,oslo,ottawa,paris,prague,pune,quebec,"
         "reykjavik,reykjavík,riyadh,sao paulo,são paulo,seoul,shanghai,shenzhen,stockholm,sydney,"
-        "taipei,tallinn,tel aviv,tokyo,toronto,vancouver,vienna,vilnius,warsaw,zagreb,zurich,"
+        "taipei,tallinn,tel aviv,tokyo,tor,toronto,vancouver,vienna,vilnius,warsaw,zagreb,zurich,"
         "zürich"
     )
 )

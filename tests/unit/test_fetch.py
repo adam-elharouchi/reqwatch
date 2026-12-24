@@ -58,6 +58,21 @@ def test_timestamps_become_utc():
     assert normalize("ashby", "a", GOOD).published_at is None
 
 
+def test_greenhouse_cities_come_from_the_custom_field_when_there_is_one():
+    raw = {
+        "id": 1,
+        "title": "Data Analyst",
+        "absolute_url": "https://x.example/1",
+        "location": {"name": "Hybrid"},
+    }
+    cities = [{"name": "Cost Center", "value": "1"}]
+    assert normalize("greenhouse", "a", raw | {"metadata": cities}).location_raw == "Hybrid"
+    cities.append({"name": "Job Posting Location", "value": ["Austin, TX", "New York, NY"]})
+    posting = normalize("greenhouse", "a", raw | {"metadata": cities})
+    assert posting.location_raw == "Austin, TX (Hybrid) | New York, NY (Hybrid)"
+    assert set(posting.location_buckets) == {"OTHER_US", "NYC"}
+
+
 def test_title_punctuation_is_ignored():
     assert normalize_title("Analyst, Strategy & Ops") == normalize_title("Analyst – Strategy, Ops")
 

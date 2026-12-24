@@ -1,14 +1,20 @@
-"""python -m reqwatch.ingest --once --dry-run"""
+"""python -m reqwatch.ingest --once [--dry-run]"""
 
 import argparse
 import sys
 from collections import Counter
+from datetime import UTC, datetime, timedelta
 
 from reqwatch.classify import FAMILIES
 from reqwatch.config import load_companies, user_agent
+from reqwatch.db import connect
+from reqwatch.digest.deliver import SetupError, deliver_due
 from reqwatch.fetch import BoardResult, read_boards
 from reqwatch.locations import UNKNOWN
 from reqwatch.sources.client import PoliteClient
+from reqwatch.store import RunSummary, fail_run, save_run, start_run
+
+MAX_GAP = timedelta(hours=3)
 
 _SHORT = {"DATA_ANALYTICS": "data", "STRATEGY_OPS": "strat", "FINANCE": "fin", "PRODUCT": "prod"}
 _SHOWN = [family for family in FAMILIES if family in _SHORT]
@@ -44,13 +50,66 @@ def _row(name: str, counts: Counter[str]) -> str:
     return f"{name:<24}{counts['jobs']:>7}{families}{counts['lost']:>8}"
 
 
+def ingest_once() -> int:
+    """One hourly run: read every board, save, then send any digest that is due."""
+    now = datetime.now(UTC)
+    with connect() as conn:
+        run_id, previous = start_run(conn, now)
+    try:
+        with PoliteClient(user_agent()) as client:
+            results = list(read_boards(client, load_companies()))
+        # A new connection: a hosted database may drop one left idle during the fetch.
+        with connect() as conn:
+            summary = save_run(conn, run_id, now, results)
+    except BaseException:
+        with connect() as conn:
+            fail_run(conn, run_id)
+        raise
+    print(report(results))
+    print(
+        f"\nrun {summary.run_id} {summary.status}: {summary.new} new"
+        f" ({summary.baseline} already old, {summary.reposted} reposted), {summary.closed} closed"
+    )
+
+    problems = [f"{name}: {reason}" for name, reason in summary.failures.items()]
+    print("".join(f"board failed, nothing changed for it: {line}\n" for line in problems), end="")
+    errors = run_errors(summary, previous, now)
+    errors += _send_due()
+    for error in errors:
+        print(f"ERROR: {error}")
+    return 1 if errors else 0
+
+
+def run_errors(summary: RunSummary, previous: datetime | None, now: datetime) -> list[str]:
+    """Reasons to turn the scheduled job red even though the run finished."""
+    errors = []
+    if summary.status == "failed":
+        errors.append("no board could be read")
+    if previous is not None and now - previous > MAX_GAP:
+        errors.append(f"runs were missed: the previous one started {previous:%Y-%m-%d %H:%M} UTC")
+    return errors
+
+
+def _send_due() -> list[str]:
+    try:
+        with connect() as conn:
+            delivery = deliver_due(conn)
+    except (SetupError, ValueError) as exc:
+        return [str(exc)]
+    if delivery is None:
+        print("email: nobody has confirmed, nothing sent")
+        return []
+    print("".join(f"email: {line}\n" for line in delivery.log), end="")
+    return [f"{delivery.failed} emails failed"] if delivery.failed else []
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(prog="python -m reqwatch.ingest")
     parser.add_argument("--once", action="store_true", required=True, help="run one ingest")
     parser.add_argument("--dry-run", action="store_true", help="read the boards, save nothing")
     args = parser.parse_args()
     if not args.dry_run:
-        parser.error("saving to the database is not built yet; add --dry-run")
+        return ingest_once()
     with PoliteClient(user_agent()) as client:
         results = list(read_boards(client, load_companies()))
     print(report(results))

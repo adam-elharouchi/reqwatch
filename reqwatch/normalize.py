@@ -55,12 +55,23 @@ def _utc(value: str | None) -> datetime | None:
     return parsed.astimezone(UTC)
 
 
+def _greenhouse_locations(raw: RawJob) -> list[str | None]:
+    """Cloudflare puts "Hybrid" in the location and the cities in a custom field."""
+    name = (raw.get("location") or {}).get("name")
+    for extra in raw.get("metadata") or []:
+        if extra.get("name") == "Job Posting Location" and isinstance(extra.get("value"), list):
+            cities = [str(city) for city in extra["value"] if city]
+            if cities:
+                return [f"{city} ({name})" if name else city for city in cities]
+    return [name]
+
+
 def _greenhouse(raw: RawJob) -> _Fields:
     return _Fields(
         raw.get("id"),
         raw.get("title"),
         raw.get("absolute_url"),
-        [(raw.get("location") or {}).get("name")],
+        _greenhouse_locations(raw),
         _utc(raw.get("first_published")),
     )
 

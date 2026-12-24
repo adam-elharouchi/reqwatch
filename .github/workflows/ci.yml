@@ -11,6 +11,19 @@ jobs:
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    services:
+      db:
+        image: postgres:17
+        env:
+          POSTGRES_USER: reqwatch
+          POSTGRES_PASSWORD: reqwatch
+          POSTGRES_DB: reqwatch_test
+        ports: ["5433:5432"]
+        options: >-
+          --health-cmd "pg_isready -U reqwatch"
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

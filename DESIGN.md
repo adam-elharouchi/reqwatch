@@ -143,7 +143,7 @@ A pipeline in GitHub Actions that emails Adam twice a day. There is no web app, 
      subject         text NOT NULL,
      html_body       text NOT NULL,
      text_body       text NOT NULL,
-     status          text NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'sent', 'dropped')),
+     status          text NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'sent', 'dropped', 'empty')),
      created_at      timestamptz NOT NULL,
      sent_at         timestamptz,
      CHECK ((status = 'sent') = (sent_at IS NOT NULL)),
@@ -211,6 +211,7 @@ A pipeline in GitHub Actions that emails Adam twice a day. There is no web app, 
      | Fraud Operations Associate | New grad by rule, but may ask for experience |
 4. **Decided — location buckets:** BOSTON, NYC, SF_BAY, DC, CHICAGO, SEATTLE, OTHER_US, REMOTE_US, NON_US. A posting can hold several, and it matches when any of them is in the reader's filter.
    - **Decided — unmapped places** ("N/A", an unlisted city) go to UNKNOWN. Nobody can filter on it, and each new string is written to the run log so it can be mapped.
+   - **Draft — Cloudflare** writes "Hybrid" as the location and lists the cities in a custom field, "Job Posting Location". That field is used when a Greenhouse job has it, as `Austin, TX (Hybrid)`.
    - `Boston, MA` → BOSTON · `Remote - US` → REMOTE_US · `NYC / SF` → NYC, SF_BAY · `Hybrid (Cambridge)` → BOSTON (draft; Cambridge, UK needs its own rule).
 5. **Decided — eval:** family and level are scored separately, and CI fails if either is below the limit (85%, then 90% before shipping).
    - **Draft:** Claude labeled the 100 titles in `tests/eval/titles.json` before writing the rules, but had already seen the titles. The score (99% family, 100% level) is therefore too kind. On 100 fresh titles, Claude disagreed with about 10 families and 1 level. Labels checked by Adam would make this a real test.
@@ -222,6 +223,8 @@ A pipeline in GitHub Actions that emails Adam twice a day. There is no web app, 
 1. **Decided — filters:** family, level, location bucket.
 2. **Decided — cadence → ADR-0003:** 09:30 and 16:30 Eastern. One reader × 2 = 2 emails/day, against a limit of 90. With 40 readers it would be 80 a day plus confirmations, which goes over on a launch day.
 3. **Decided — new for a reader:** first seen since their previous digest. The first digest looks back 48 hours. If nothing matches, nothing is sent.
+   - **Draft:** a digest time with no matches is saved as an `empty` row. Otherwise a job found at 11:00 would go out at once under the 09:30 heading.
+   - **Draft:** a job that closed before the digest is left out.
 4. **Decided — limit:** 25 postings, grouped by company, newest first within each.
    - **Draft:** when more than 25 match, keep the 25 newest and then group them. The rest are not carried over.
 
@@ -230,10 +233,11 @@ A pipeline in GitHub Actions that emails Adam twice a day. There is no web app, 
 ## §6 Email · Status: ☐
 
 1. **Decided — domain → ADR-0002:** none. Send from `onboarding@resend.dev`, which reaches only Adam.
-2. **Decided — consent → ADR-0006:** `config/subscribers.yaml` holds the address, filters and `confirmed_at`, filled in by hand after the person says yes. Anyone without `confirmed_at` gets nothing. Only Adam's address may be in the file while the repo is public.
+2. **Decided — consent → ADR-0006:** `config/subscribers.yaml` holds the filters and `confirmed_at`, filled in by hand after the person says yes. Anyone without `confirmed_at` gets nothing. **Draft:** the address is written as `$ADMIN_EMAIL` and read from the environment, so it isn't published. A second entry is refused.
    - For a later web app: confirm links last 48 hours, preference links 90 days, unsubscribe links never expire.
 3. **Decided — crash safety:** save a `pending` row with the finished email, call Resend with a key made from subscriber + date + slot, then mark it `sent`. The next hourly run retries a `pending` row with the same key and content, so Resend drops the duplicate.
    - **Decided:** a row still `pending` after 24 hours becomes `dropped` and is never sent, because Resend has forgotten the key. That digest's postings are lost.
+   - **Draft:** if Resend says the key was already used for a different email, the row is dropped at once, because retrying can't work.
 4. **Decided — unsubscribe → ADR-0006:** a `mailto:` address in the `List-Unsubscribe` header and the footer, handled by hand. A later web app uses a POST header plus a link to a one-button form.
 5. **Decided — school mail:** before inviting anyone, send a digest to Adam's own school address and check where it lands. Needs a verified domain. It covers one school on one day.
 6. **Draft — wording** (example jobs are made up):
@@ -275,7 +279,7 @@ A pipeline in GitHub Actions that emails Adam twice a day. There is no web app, 
 ## §8 Hosting, scheduling and cost · Status: ☐
 
 1. **Decided → ADR-0004:** GitHub Actions runs everything, Neon holds the data, GitHub Pages shows the stats.
-   - **Draft:** one hourly workflow, away from `:00`. After each ingest it checks, in Eastern time, whether the 09:30 or 16:30 digest is due and not yet created. A late run still sends it, and daylight saving needs no change.
+   - **Draft:** one hourly workflow at `:33`, so digests leave minutes after 09:30 and 16:30. After each ingest it checks, in Eastern time, whether the 09:30 or 16:30 digest is due and not yet created. A late run still sends it, and daylight saving needs no change.
 2. **Sleeping service:** does not apply without a web app.
 3. **Decided — missed runs:** each run compares now with the previous run. If the gap is over 3 hours it finishes, then fails so Actions shows red. If the schedule stops completely nothing goes red; only the last-run time on the stats page shows it.
 4. **Cost:** $0/week.
@@ -287,7 +291,7 @@ A pipeline in GitHub Actions that emails Adam twice a day. There is no web app, 
 1. **Unit:** normalize, dedupe, classify, match, digest build, location buckets, rate limit, first-run rule.
 2. **Integration (Postgres):**
    - **I1** ingest the same snapshot twice: no new postings, no emails.
-   - **I2** ingest t0 once, then t1 three times: exactly the expected new, closed and reposted postings. The expected lists are written by hand from the two files before the test is run.
+   - **I2** ingest t0 once, then t1 three times: exactly the expected new, closed and reposted postings. The expected lists are written by hand before the test is run. The boards did not change between 19:00 and 23:24 on 2026-12-23, so t1 is currently t0 with three edits listed in the test; replace it once a real t1 has changes.
    - **I3** crash after Resend accepts: the retry uses the same key and content, and one email is delivered. A row older than 24 hours is dropped.
    - **I4** no `confirmed_at`, or unsubscribed: nothing is sent.
    - **Cap** sending stops at `EMAIL_DAILY_CAP` and logs what was skipped.

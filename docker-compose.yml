@@ -1,3 +1,5 @@
+name: reqwatch
+
 services:
   db:
     image: postgres:17
