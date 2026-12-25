@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "shots": ".venv/bin/python tests/visual/sample_digest.py && node tests/visual/shots.mjs"
+    "shots": ".venv/bin/python tests/visual/samples.py && node tests/visual/shots.mjs"
   },
   "devDependencies": {
     "@playwright/test": "1.65.1"

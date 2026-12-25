@@ -1,4 +1,4 @@
-"""Write a made-up digest to screenshots/, for `npm run shots`."""
+"""Write a made-up digest and stats page to screenshots/, for `npm run shots`."""
 
 from datetime import UTC, date, datetime, time, timedelta
 from pathlib import Path
@@ -6,6 +6,7 @@ from pathlib import Path
 from reqwatch.digest.build import build_digest
 from reqwatch.digest.slots import Slot
 from reqwatch.match import Listing
+from reqwatch.stats import Stats, write_site
 
 OUT = Path(__file__).resolve().parent.parent.parent / "screenshots"
 NOW = datetime(2026, 12, 28, 14, 40, tzinfo=UTC)
@@ -57,3 +58,6 @@ if __name__ == "__main__":
     OUT.mkdir(exist_ok=True)
     (OUT / "digest.html").write_text(digest.html, encoding="utf-8")
     (OUT / "digest.txt").write_text(digest.text, encoding="utf-8")
+    hours = timedelta(hours=1)
+    sample = Stats(70, 20463, 1, 6, 3 * hours + timedelta(minutes=10), 9 * hours, NOW, "partial", 1)
+    write_site(sample, OUT / "site")

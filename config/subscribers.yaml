@@ -3,7 +3,7 @@
 # Nothing is sent until confirmed_at has a date, for example 2026-12-24.
 subscribers:
   - email: $ADMIN_EMAIL
-    confirmed_at:
+    confirmed_at: 2026-12-24
     families: [DATA_ANALYTICS]
     levels: [NEW_GRAD, MID] # MID is every title with no level word, like "Data Analyst"
     buckets: [BOSTON, NYC, SF_BAY, DC, CHICAGO, SEATTLE, OTHER_US, REMOTE_US]

@@ -106,7 +106,7 @@ reqwatch/
 │   ├── digest/                   # slots.py, build.py, render.py (pure), send.py, deliver.py
 │   ├── db/                       # migrations/, migrate.py, queries
 │   ├── stats.py                  # builds the static stats page for GitHub Pages
-│   ├── web/                      # not in this version
+│   ├── web/static/               # stats page CSS and fonts; no web app in this version
 │   └── eval.py                   # classifier accuracy against titles.json
 ├── tests/
 │   ├── unit/
@@ -131,6 +131,7 @@ python -m reqwatch.ingest --once             # one full run: save, then send any
 python -m reqwatch.ingest --once --dry-run   # fetch + report, no writes, no email
 python -m reqwatch.digest --to-self          # send the due digest now, without a new ingest
 python -m reqwatch.subscribers unsubscribe ADDRESS
+python -m reqwatch.stats site                # build the static stats page into site/
 python -m reqwatch.eval                      # classifier accuracy vs titles.json
 # flask --app reqwatch.web.app run --port 5002   # not in this version
 pytest
