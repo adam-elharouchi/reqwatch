@@ -27,9 +27,9 @@ const overlay = () => {
       #film-card { inset: 0; z-index: 9996; display: flex; flex-direction: column; justify-content: center; padding: 0 120px; background: #eef7fc; color: #0c1526; opacity: 0; transition: opacity .5s; }
       #film-card.on { opacity: 1; }
       #film-card div { display: flex; align-items: center; font: 700 150px/1.2 "B612", sans-serif; letter-spacing: -.02em; }
-      #film-card .flap { --cell: calc(1ch + .16em); position: relative; display: block; overflow: hidden; width: calc(5 * var(--cell)); margin-left: 14px; color: #ff7221; font: 700 124px/1.45 "B612 Mono", monospace; letter-spacing: .16em; white-space: pre; text-overflow: clip;
+      #film-card .mark { --cell: calc(1ch + .16em); position: relative; display: block; overflow: hidden; width: calc(5 * var(--cell)); margin-left: 14px; color: #ff7221; text-indent: .07em; font: 700 132px/1.4 "B612 Mono", monospace; letter-spacing: .16em; white-space: pre; text-overflow: clip;
         background: linear-gradient(#0c1526, #0c1526) 0 50% / 100% 1px no-repeat, repeating-linear-gradient(90deg, #1d273a 0 calc(var(--cell) - 2px), #eef7fc calc(var(--cell) - 2px) var(--cell)); }
-      #film-card .flap canvas { position: absolute; inset: 0 auto auto 0; } #film-card .flap.is-folding { color: transparent !important; }
+      #film-card .mark canvas { position: absolute; inset: 0 auto auto 0; } #film-card .mark.is-folding { color: transparent !important; }
       #film-card p { margin: 34px 0 0; font: 700 25px/1.4 "B612 Mono", monospace; letter-spacing: .06em; text-transform: uppercase; }
       #film-card small { margin-top: 12px; font: 400 18px/1.5 "B612 Mono", monospace; letter-spacing: .03em; color: #46536a; }
     </style>
@@ -88,8 +88,8 @@ const card = (html) => page.evaluate((html) => {
   if (html) el.innerHTML = html;
   el.classList.toggle("on", Boolean(html));
 }, html);
-const wordmark = `<div>Req<span class="flap">watch</span></div>`;
-const foldWordmark = (wait) => page.evaluate((wait) => Flaps.fold(document.querySelector("#film-card .flap"), { wait, flip: 95, spread: 110 }), wait);
+const wordmark = `<div>Req<span class="mark">watch</span></div>`;
+const foldWordmark = (wait) => page.evaluate((wait) => Flaps.fold(document.querySelector("#film-card .mark"), { wait, flip: 95, spread: 110 }), wait);
 let at = [1040, 520];
 const glide = async (x, y, ms = 650) => {
   const [x0, y0] = at;
