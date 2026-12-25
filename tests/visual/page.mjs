@@ -30,7 +30,27 @@ await page.keyboard.press("Home");
 await page.keyboard.press("ArrowRight");
 assert.equal((await read())[0], "00:05");
 
-await page.waitForTimeout(1200); // the board has stopped flipping
+// The board folds into place: the real text is there throughout, and the drawing over it goes away.
+await page.evaluate(() => scrollTo(0, 0));
+await page.reload();
+await page.waitForSelector(".board .is-folding canvas", { state: "attached" });
+assert.match(await page.locator(".board .job").first().textContent(), /Data Analyst/);
+await page.waitForFunction(() => !document.querySelector(".board .is-folding, .board canvas"), null, { timeout: 5000 });
+// The slider's tiles fold on from where they are and stop on the right time.
+await page.$eval("#posted", (el) => { el.scrollIntoView({ block: "center" }); });
+await page.waitForFunction(() => !document.querySelector(".clocks .is-folding"), null, { timeout: 5000 });
+for (const minute of [1010, 560]) {
+  await page.$eval("#posted", (el, value) => { el.value = value; el.dispatchEvent(new Event("input")); }, minute);
+  await page.waitForTimeout(100);
+}
+assert.equal(await page.locator("#t-posted").textContent(), "0920");
+await page.waitForFunction(() => !document.querySelector(".clocks .is-folding, .clocks canvas"), null, { timeout: 3000 });
+const calm = await browser.newPage({ reducedMotion: "reduce" });
+await calm.goto(url);
+await calm.waitForTimeout(200);
+assert.equal(await calm.locator(".is-folding, .flap canvas").count(), 0);
+await calm.close();
+
 const row = page.locator(".board li a").first();
 assert.match(await row.getAttribute("aria-label"), new RegExp((await row.locator(".job").textContent()).slice(0, 12)));
 

@@ -27,9 +27,9 @@ const overlay = () => {
       #film-card { inset: 0; z-index: 9996; display: flex; flex-direction: column; justify-content: center; padding: 0 120px; background: #eef7fc; color: #0c1526; opacity: 0; transition: opacity .5s; }
       #film-card.on { opacity: 1; }
       #film-card div { display: flex; align-items: center; font: 700 150px/1.2 "B612", sans-serif; letter-spacing: -.02em; }
-      #film-card b { position: relative; width: 112px; margin-left: 6px; background: #1d273a; color: #ff7221; font: 700 132px/1.36 "B612 Mono", monospace; letter-spacing: 0; text-align: center; }
-      #film-card b:first-of-type { margin-left: 14px; }
-      #film-card b::after { content: ""; position: absolute; inset: 50% 0 auto; height: 2px; background: #0c1526; }
+      #film-card .flap { --cell: calc(1ch + .16em); position: relative; display: block; overflow: hidden; width: calc(5 * var(--cell)); margin-left: 14px; color: #ff7221; font: 700 124px/1.45 "B612 Mono", monospace; letter-spacing: .16em; white-space: pre; text-overflow: clip;
+        background: linear-gradient(#0c1526, #0c1526) 0 50% / 100% 1px no-repeat, repeating-linear-gradient(90deg, #1d273a 0 calc(var(--cell) - 2px), #eef7fc calc(var(--cell) - 2px) var(--cell)); }
+      #film-card .flap canvas { position: absolute; inset: 0 auto auto 0; } #film-card .flap.is-folding { color: transparent !important; }
       #film-card p { margin: 34px 0 0; font: 700 25px/1.4 "B612 Mono", monospace; letter-spacing: .06em; text-transform: uppercase; }
       #film-card small { margin-top: 12px; font: 400 18px/1.5 "B612 Mono", monospace; letter-spacing: .03em; color: #46536a; }
     </style>
@@ -67,8 +67,8 @@ await page.addInitScript(overlay);
 let release;
 const lifted = new Promise((resolve) => { release = resolve; });
 await page.route("**/site.js*", async (route) => { await lifted; await route.continue(); });
-await page.route(`${LIVE}film-email`, (route) => route.fulfill({ contentType: "text/html", body: email.replace("<head>", `<head><link rel="stylesheet" href="tokens.css"><style>table { zoom: 1; } body > table { zoom: 1.3; padding-bottom: 90px; }</style>`) }));
-await page.route(`${LIVE}film-run`, (route) => route.fulfill({ contentType: "text/html", body: `<!DOCTYPE html><meta charset="utf-8"><link rel="stylesheet" href="tokens.css"><link rel="stylesheet" href="base.css"><link rel="stylesheet" href="site.css">
+await page.route(`${LIVE}film-email`, (route) => route.fulfill({ contentType: "text/html", body: email.replace("<head>", `<head><link rel="stylesheet" href="tokens.css"><script src="flaps.js"></script><style>table { zoom: 1; } body > table { zoom: 1.3; padding-bottom: 90px; }</style>`) }));
+await page.route(`${LIVE}film-run`, (route) => route.fulfill({ contentType: "text/html", body: `<!DOCTYPE html><meta charset="utf-8"><link rel="stylesheet" href="tokens.css"><link rel="stylesheet" href="base.css"><link rel="stylesheet" href="site.css"><script src="flaps.js"></script>
   <style>body { background: var(--color-ink); color: var(--color-flap-ink); height: 100vh; overflow: hidden; }
   main { display: grid; grid-template-columns: 860px 1fr; gap: 64px; padding: 40px 64px; }
   pre { margin: 0; height: 630px; overflow: hidden; font: 18px/1.5 var(--font-outlier); }
@@ -88,7 +88,8 @@ const card = (html) => page.evaluate((html) => {
   if (html) el.innerHTML = html;
   el.classList.toggle("on", Boolean(html));
 }, html);
-const wordmark = `<div>Req${[..."watch"].map((c) => `<b>${c}</b>`).join("")}</div>`;
+const wordmark = `<div>Req<span class="flap">watch</span></div>`;
+const foldWordmark = (wait) => page.evaluate((wait) => Flaps.fold(document.querySelector("#film-card .flap"), { wait, flip: 95, spread: 110 }), wait);
 let at = [1040, 520];
 const glide = async (x, y, ms = 650) => {
   const [x0, y0] = at;
@@ -149,15 +150,16 @@ await page.addStyleTag({ content: "#film-card { transition: none !important; }" 
 await card(`${wordmark}<p>Be there when the job lands</p><small>70 job boards · read every hour · emailed twice a day</small>`);
 await page.evaluate(() => Promise.all(['400 20px "B612 Mono"', '700 20px "B612 Mono"', '700 20px "B612"', '400 20px "B612"'].map((font) => document.fonts.load(font))));
 await wait(300);
+await page.waitForFunction(() => typeof Flaps !== "undefined");
 await page.evaluate(() => document.getElementById("film-still").remove());
+await foldWordmark(450);
 await cdp.send("Page.startScreencast", { format: "jpeg", quality: 92, maxWidth: 1920, maxHeight: 1080, everyNthFrame: 1 });
 
 // 1. The title card lifts and the board flips into place.
-await wait(3000);
-await card(null);
-await wait(200);
+await wait(4200);
 release();
-await wait(1100);
+await card(null);
+await wait(1900);
 await caption("New jobs from 70 companies, on one board", "right");
 await wait(1500);
 const rows = page.locator(".board li a");
@@ -169,7 +171,7 @@ await wait(1100);
 // 2. The slider, really dragged.
 await caption(null);
 await click(page.getByRole("link", { name: "When would I hear?" }));
-await wait(900);
+await wait(1700);
 await caption("Drag the hour a job is posted", "right");
 await wait(700);
 const slider = page.locator("#posted");
@@ -241,9 +243,12 @@ await page.evaluate(async ([command, text, seconds]) => {
     const step = (now) => { const t = Math.min(1, Math.max(0, (now - start) / ms)); draw(t); if (t < 1) requestAnimationFrame(step); else resolve(); };
     requestAnimationFrame(step);
   });
-  await animate(2600, (t) => {
+  await animate(3000, (t) => {
     const clock = Math.round(seconds * t);
-    document.querySelectorAll("aside .flap").forEach((el, i) => { el.textContent = String([Math.floor(clock / 60), clock % 60][i]).padStart(2, "0"); });
+    document.querySelectorAll("aside .flap").forEach((el, i) => {
+      const text = String([Math.floor(clock / 60), clock % 60][i]).padStart(2, "0");
+      if (el.textContent !== text) Flaps.fold(el, { text, from: el.textContent, flip: 45, spread: 0 });
+    });
   });
   await animate(1800, (t) => { pre.textContent = [command, ...lines.slice(0, Math.round(read * t))].join("\n"); pre.scrollTo({ top: pre.scrollHeight, behavior: "instant" }); });
 }, [command, run, 77]);
@@ -271,7 +276,8 @@ await caption(null);
 
 // 6. The end card.
 await card(`${wordmark}<p>adam-elharouchi.github.io/reqwatch</p><small>Python · Postgres · GitHub Actions · Resend</small>`);
-await wait(4000);
+await foldWordmark(150);
+await wait(4600);
 await cdp.send("Page.stopScreencast");
 mark("end");
 await Promise.all(saving);

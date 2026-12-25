@@ -159,7 +159,7 @@ CI runs on every push: ruff, pytest (Postgres service container), and `python -m
 ## Design system (read before writing any template)
 
 ### The anchor
-**Site = the arrivals board at an airport** (Adam, 2026-12-24: no newspaper look, be creative). A new job landing is an arrival. Orange field, pale sky, dark split-flap board of real jobs. Three adjectives: **bright, exact, awake.**
+**Site = the arrivals board at an airport** (Adam, 2026-12-24: no newspaper look, be creative). A new job landing is an arrival. Orange field, pale sky, dark split-flap board of real jobs. Board tiles always fold like the real thing (`web/static/flaps.js`): the top half falls over the hinge and the letters step through in order. Three adjectives: **bright, exact, awake.**
 **Email = the same board, in an inbox.** Orange page, dark board, flap-style times, jobs grouped by company. The plain-text part must read well on its own.
 
 ### Tokens (`reqwatch/web/static/tokens.css`)

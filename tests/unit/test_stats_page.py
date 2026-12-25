@@ -32,7 +32,7 @@ def test_every_file_the_page_uses_is_in_the_site(tmp_path):
     css = (tmp_path / "tokens.css").read_text()
     loaded = re.findall(r'<(?:link|script|img)[^>]*(?:href|src)="([^"]+)"', page)
     names = sorted(link.split("?v=")[0] for link in loaded)
-    assert names == ["base.css", "site.css", "site.js", "tokens.css"]
+    assert names == ["base.css", "flaps.js", "site.css", "site.js", "tokens.css"]
     assert all((tmp_path / name).exists() for name in names)
     # Browsers keep files for 10 minutes; a new address means a new page never gets old styles.
     assert all(re.search(r"\?v=[0-9a-f]{8}$", link) for link in loaded)

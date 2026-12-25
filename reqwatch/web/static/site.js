@@ -1,4 +1,4 @@
-// Two things: the board flips into place once, and the slider answers "when would I hear?".
+// Two things: the tiles fold into place (flaps.js), and the slider answers "when would I hear?".
 // The page is complete without this file.
 const RUN_MINUTE = 33; // ingest.yml: "33 * * * *"
 const EMAIL_RUNS = [9 * 60 + RUN_MINUTE, 16 * 60 + RUN_MINUTE]; // first runs after 09:30 and 16:30
@@ -15,7 +15,10 @@ if (input) {
   const showTime = (id, minutes) => {
     const time = document.getElementById(id);
     time.dateTime = clock(minutes);
-    clock(minutes).split(':').forEach((part, i) => { time.children[i].textContent = part; });
+    clock(minutes).split(':').forEach((part, i) => {
+      const tiles = time.children[i];
+      if (tiles.textContent !== part) Flaps.fold(tiles, { text: part, from: tiles.textContent, flip: 60, spread: 0 });
+    });
   };
   const update = () => {
     const posted = Number(input.value);
@@ -33,20 +36,4 @@ if (input) {
   update();
 }
 
-const GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
-const rows = document.querySelectorAll('.board li a');
-if (rows.length && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-  const start = performance.now();
-  const cells = [...rows].flatMap((row, i) => [...row.querySelectorAll('.flap')].map((el) => ({ el, text: el.textContent, delay: i * 45 })));
-  const frame = (now) => {
-    let busy = false;
-    for (const { el, text, delay } of cells) {
-      const settled = Math.floor(((now - start - delay) / 450) * text.length);
-      if (settled >= text.length) { el.textContent = text; continue; }
-      busy = true;
-      el.textContent = [...text].map((c, i) => (i < settled || c === ' ' ? c : GLYPHS[Math.floor(Math.random() * GLYPHS.length)])).join('');
-    }
-    if (busy) requestAnimationFrame(frame);
-  };
-  requestAnimationFrame(frame);
-}
+Flaps.foldInView(document.querySelectorAll('.flap'));

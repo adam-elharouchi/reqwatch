@@ -21,6 +21,14 @@ ORANGE, INK, FLAP, PALE, MUTED, RULE = (
 SANS = "Verdana,Geneva,sans-serif"
 MONO = "Menlo,Consolas,'Courier New',monospace"
 
+# Apple Mail folds the tiles down one by one. Apps without animation, like Gmail, just show them.
+FOLD = (
+    "@media (prefers-reduced-motion:no-preference){"
+    ".tile{transform-origin:50% 0;animation:fold .45s cubic-bezier(.5,0,.8,.5) backwards}"
+    + "".join(f".tile:nth-child({n}){{animation-delay:{n * 0.09:.2f}s}}" for n in range(1, 6))
+    + "@keyframes fold{from{transform:perspective(160px) rotateX(-92deg)}}}"
+)
+
 
 @dataclass(frozen=True, slots=True)
 class Row:
@@ -84,6 +92,7 @@ def html(page: Page) -> str:
 <meta name="color-scheme" content="light only">
 <meta name="supported-color-schemes" content="light only">
 <title>{escape(page.headline)}</title>
+<style>{FOLD}</style>
 </head>
 <body style="margin:0;padding:0;background-color:{ORANGE};color:{INK}">
 <div style="display:none;max-height:0;overflow:hidden">{escape(companies)}</div>
@@ -155,5 +164,7 @@ def _flaps(clock: str, color: str) -> str:
         f"display:inline-block;width:17px;margin-right:2px;background-color:{FLAP};color:{color};"
         f"font-family:{MONO};font-size:17px;line-height:26px;text-align:center"
     )
-    cells = "".join(f'<span aria-hidden="true" style="{style}">{c}</span>' for c in clock)
+    cells = "".join(
+        f'<span class="tile" aria-hidden="true" style="{style}">{c}</span>' for c in clock
+    )
     return f'<span style="white-space:nowrap" aria-label="{clock}">{cells}</span>'

@@ -8,6 +8,7 @@
 /* Split flaps: one cell per character, drawn behind real text. */
 .flap {
   --cell: calc(1ch + 0.16em);
+  position: relative;
   display: block;
   overflow: hidden;
   width: round(down, 100%, var(--cell));
@@ -63,6 +64,9 @@ h3 { font-size: var(--text-title); line-height: 1.25; }
 .board a:focus-visible { outline-color: var(--color-accent); outline-offset: -2px; }
 .board .time { width: calc(5 * var(--cell)); color: var(--color-accent); text-overflow: clip; }
 .board__none .flap { grid-column: 1 / -1; }
+
+.flap canvas { position: absolute; inset: 0 auto auto 0; pointer-events: none; }
+.flap.is-folding { color: transparent !important; } /* flaps.js draws the letters while they fold */
 
 /* Posted, spotted, emailed */
 .when { background: var(--color-paper-2); padding-block: var(--section-gap-s); }
