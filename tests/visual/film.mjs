@@ -167,6 +167,7 @@ for (const i of [2, 3, 4]) { await wait(420); await over(rows.nth(i), 320); }
 await wait(1100);
 
 // 2. The slider, really dragged.
+await caption(null);
 await click(page.getByRole("link", { name: "When would I hear?" }));
 await wait(900);
 await caption("Drag the hour a job is posted", "right");
