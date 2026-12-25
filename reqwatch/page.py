@@ -1,5 +1,6 @@
 """Turns the numbers and the newest jobs into the public page. No database, no network."""
 
+import hashlib
 import shutil
 from datetime import datetime, timedelta
 from html import escape
@@ -70,6 +71,12 @@ def _row(arrival: Arrival) -> str:
     return f'<li><a href="{escape(arrival.url)}" aria-label="{escape(label)}">{spans}</a></li>'
 
 
+def _version() -> str:
+    """Changes whenever a style or script does, so browsers never mix old and new files."""
+    files = sorted([*(WEB / "static").glob("*.css"), *(WEB / "static").glob("*.js")])
+    return hashlib.sha256(b"".join(file.read_bytes() for file in files)).hexdigest()[:8]
+
+
 def render(stats: Stats, board: Board, companies: list[str]) -> str:
     rows = [_row(arrival) for arrival in board.arrivals if _fits_the_board(arrival)][:BOARD_ROWS]
     names = [
@@ -94,6 +101,7 @@ def render(stats: Stats, board: Board, companies: list[str]) -> str:
     )
     return Template((WEB / "page.html").read_text(encoding="utf-8")).substitute(
         repo=REPO,
+        version=_version(),
         companies=stats.companies,
         board="\n".join(rows)
         or '<li class="board__none"><span class="flap">Waiting for the first new job</span></li>',
