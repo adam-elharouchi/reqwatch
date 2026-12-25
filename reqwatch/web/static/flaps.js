@@ -34,7 +34,7 @@ const Flaps = (() => {
     return {
       font, scale, cell, height, color: style.color, clip: style.textOverflow === 'clip',
       count: Math.max(1, Math.round(el.clientWidth / cell)), baseline: (height - up - down) / 2 + up,
-      flap: style.getPropertyValue('--color-flap'), gap: style.getPropertyValue('--color-ink'),
+      inset: parseFloat(style.textIndent) || 0, flap: style.getPropertyValue('--color-flap'), gap: style.getPropertyValue('--color-ink'),
     };
   };
 
@@ -50,7 +50,7 @@ const Flaps = (() => {
       pen.scale(look.scale, look.scale);
       pen.font = look.font;
       pen.fillStyle = look.color;
-      pen.fillText(letter, 0, look.baseline);
+      pen.fillText(letter, look.inset, look.baseline);
       tiles.set(key, canvas);
     }
     return tiles.get(key);

@@ -75,7 +75,7 @@ h3 { font-size: var(--text-title); line-height: 1.25; }
 .clocks dt { font-size: var(--text-title); font-weight: 700; }
 .clocks dd { container-type: inline-size; margin: var(--space-sm) 0 0; }
 .clocks time { display: flex; gap: var(--space-sm); font-size: min((100cqi - var(--space-sm)) / 3.26, 8rem); } /* four cells fill the column */
-.clocks .flap { width: calc(2 * var(--cell)); text-overflow: clip; font-weight: 700; line-height: 1.35; }
+.clocks .flap { width: calc(2 * var(--cell)); text-indent: 0.06em; text-overflow: clip; font-weight: 700; line-height: 1.35; }
 .clocks .last .flap { color: var(--color-accent); }
 .clocks small { display: block; margin-top: var(--space-xs); font-size: var(--text-md); }
 .dial { margin-top: var(--space-2xl); }
@@ -106,7 +106,7 @@ h3 { font-size: var(--text-title); line-height: 1.25; }
 /* The log */
 .log { background: var(--color-ink); color: var(--color-flap-ink); padding-block: var(--section-gap-s); }
 .log__grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: end; gap: var(--space-2xl) var(--space-3xl); }
-.log__total .flap { text-overflow: clip; width: calc(var(--digits) * var(--cell)); margin-top: var(--space-2xl); color: var(--color-accent); font-size: clamp(3.25rem, 8.6vw, 8rem); font-weight: 700; line-height: 1.35; }
+.log__total .flap { text-indent: 0.06em; text-overflow: clip; width: calc(var(--digits) * var(--cell)); margin-top: var(--space-2xl); color: var(--color-accent); font-size: clamp(3.25rem, 8.6vw, 8rem); font-weight: 700; line-height: 1.35; }
 .log__total p { margin-top: var(--space-md); }
 .log table { width: 100%; border-collapse: collapse; table-layout: fixed; }
 .log th, .log td { padding: var(--space-md) 0; border-top: 1px solid var(--color-board-rule); text-align: left; font-weight: 400; vertical-align: baseline; }
