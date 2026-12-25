@@ -75,8 +75,33 @@ def test_i1_same_snapshot_twice_adds_nothing(conn, boards):
     ]
 
 
-def test_i2_changes_are_exactly_the_ones_made(conn, boards):
-    """The boards did not change between captures, so t1 is t0 with these edits:
+def test_i2_a_real_day_of_changes(conn, boards):
+    """Dec 23 19:00 -> Dec 24 21:31. Expected lists read from the raw files by hand."""
+    run(conn, boards, T0)
+    t1 = {
+        ats: json.loads((BOARDS / f"{ats}-t1.json").read_text(encoding="utf-8")) for ats in boards
+    }
+    first, second, third = (run(conn, t1, T0 + HOUR * n) for n in (1, 2, 3))
+    assert [(s.new, s.reposted, s.closed) for s in (first, second, third)] == [
+        (1, 0, 0),
+        (0, 0, 0),
+        (0, 0, 5),
+    ]
+    assert posting(conn, "8351504")["title"] == "Recruiting Scheduler"
+    closed = conn.execute(
+        "SELECT external_id FROM postings WHERE closed_at IS NOT NULL ORDER BY external_id"
+    ).fetchall()
+    assert [row["external_id"] for row in closed] == [
+        "8112448",  # Fraud Strategist
+        "8181034",  # Manager, Customer Success Manager
+        "8189020",  # India Tax Lead - Tax, APAC
+        "8225567",  # Specialist Solutions Architect, Fraud & Risk (Asia-Pacific)
+        "8438352",  # People Operations Specialist, Offboarding
+    ]
+
+
+def test_i2_new_closed_and_reposted_together(conn, boards):
+    """The real day had no repost, so this is t0 with three edits:
 
     Stripe    8138044 "Account Executive, AI Sales" is republished as 90000001
     Palantir  6ed76ce8… "Administrative Business Partner" is taken down

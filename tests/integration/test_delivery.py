@@ -5,6 +5,7 @@ from datetime import UTC, datetime, timedelta
 import pytest
 
 from reqwatch.config import Company
+from reqwatch.digest.deliver import preview
 from reqwatch.digest.send import KeyUsedError, SendError, deliver
 from reqwatch.fetch import BoardResult
 from reqwatch.match import Filters
@@ -215,6 +216,16 @@ def test_closed_jobs_are_left_out(conn, resend):
     for hours in (4, 3, 2):
         ingest(conn, MORNING - timedelta(hours=hours), "Chef")
     assert send(conn, resend, MORNING).empty == 1
+
+
+def test_preview_needs_no_settings_and_changes_nothing(conn, monkeypatch):
+    monkeypatch.setenv("ADMIN_EMAIL", "")
+    monkeypatch.setenv("EMAIL_HASH_KEY", "")
+    ingest(conn, MORNING, "Data Analyst, New Grad")
+    digest = preview(conn, MORNING)
+    assert digest.subject == "1 NEW POSTING · DATA & ANALYTICS · DEC 28, 09:30"
+    assert statuses(conn) == []
+    assert preview(conn, MORNING + timedelta(hours=49)) is None
 
 
 def test_logs_never_contain_the_address(conn, resend):

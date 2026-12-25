@@ -214,7 +214,7 @@ A pipeline in GitHub Actions that emails Adam twice a day. There is no web app, 
    - **Decided — unmapped places** ("N/A", an unlisted city) go to UNKNOWN. Nobody can filter on it, and each new string is written to the run log so it can be mapped.
    - **Draft — Cloudflare** writes "Hybrid" as the location and lists the cities in a custom field, "Job Posting Location". That field is used when a Greenhouse job has it, as `Austin, TX (Hybrid)`.
    - `Boston, MA` → BOSTON · `Remote - US` → REMOTE_US · `NYC / SF` → NYC, SF_BAY · `Hybrid (Cambridge)` → BOSTON (draft; Cambridge, UK needs its own rule).
-5. **Decided — eval:** family and level are scored separately, and CI fails if either is below the limit (85%, then 90% before shipping).
+5. **Decided — eval:** family and level are scored separately, and CI fails if either is below 90%.
    - **Draft:** Claude labeled the 100 titles in `tests/eval/titles.json` before writing the rules, but had already seen the titles. The score (99% family, 100% level) is therefore too kind. On 100 fresh titles, Claude disagreed with about 10 families and 1 level. Labels checked by Adam would make this a real test.
 
 ---
@@ -292,7 +292,7 @@ A pipeline in GitHub Actions that emails Adam twice a day. There is no web app, 
 1. **Unit:** normalize, dedupe, classify, match, digest build, location buckets, rate limit, first-run rule.
 2. **Integration (Postgres):**
    - **I1** ingest the same snapshot twice: no new postings, no emails.
-   - **I2** ingest t0 once, then t1 three times: exactly the expected new, closed and reposted postings. The expected lists are written by hand before the test is run. The boards did not change between 19:00 and 23:24 on 2026-12-23, so t1 is currently t0 with three edits listed in the test; replace it once a real t1 has changes.
+   - **I2** ingest t0 once, then t1 three times: exactly the expected new, closed and reposted postings. The expected lists are written by hand before the test is run. t0 is 2026-12-23 19:00 and t1 is 2026-12-24 21:31: 1 new, 5 closed, 0 reposted, all at Stripe. Because that day had no repost, a second test makes three edits to t0, one of them a repost.
    - **I3** crash after Resend accepts: the retry uses the same key and content, and one email is delivered. A row older than 24 hours is dropped.
    - **I4** no `confirmed_at`, or unsubscribed: nothing is sent.
    - **Cap** sending stops at `EMAIL_DAILY_CAP` and logs what was skipped.

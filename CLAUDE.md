@@ -129,6 +129,8 @@ python -m reqwatch.db.migrate
 python -m reqwatch.companies verify          # every token in companies.yaml returns 200 + ≥0 jobs
 python -m reqwatch.ingest --once             # one full run: save, then send any due digest
 python -m reqwatch.ingest --once --dry-run   # fetch + report, no writes, no email
+python -m reqwatch.ingest --once --no-email  # save, never send
+python -m reqwatch.digest --preview          # write the last 48 h as a digest to preview/, send nothing
 python -m reqwatch.digest --to-self          # send the due digest now, without a new ingest
 python -m reqwatch.subscribers unsubscribe ADDRESS
 python -m reqwatch.stats site                # build the static stats page into site/
@@ -138,7 +140,7 @@ pytest
 ruff check . && ruff format --check .
 npm run shots                                # screenshots/{390,1440}-stats.png, {390,640}-digest.png
 ```
-CI runs on every push: ruff, pytest (Postgres service container), and `python -m reqwatch.eval` (family and level scored separately; fails if either is below the threshold: 85%, then 90% before shipping). CI makes zero network calls; adapters are tested against committed fixtures.
+CI runs on every push: ruff, pytest (Postgres service container), and `python -m reqwatch.eval` (family and level scored separately; fails if either is below 90%). CI makes zero network calls; adapters are tested against committed fixtures.
 
 ---
 

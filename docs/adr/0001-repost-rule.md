@@ -36,4 +36,4 @@ We chose **Option B**, comparing company, normalized title and cleaned raw locat
 - What we're explicitly accepting as a risk: two different jobs with one title in one city can be paired. Labelled reposts still reach people who saw the original.
 
 ## How we'd know this was wrong
-Check every repost the t0/t1 fixtures produce by hand and record it here. **Observed error rate:** not measured yet. **Limit:** set after measuring.
+Check every repost the t0/t1 fixtures produce by hand and record it here. **Observed error rate:** 0 wrong out of 5, checked by Claude on 2026-12-24. Between two live runs 22 hours apart, 48 new jobs appeared at 70 companies and 5 were marked as reposts (Databricks 2, SpaceX 2, Toast 1). In two of them the "new" posting has the older publish date, so the company switched back to an earlier listing. None of the other 43 shared a title and company with a job that disappeared, so none was missed. **Limit:** Adam sets it.

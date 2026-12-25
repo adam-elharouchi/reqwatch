@@ -29,7 +29,7 @@ def user_agent() -> str:
 
 
 def eval_threshold() -> float:
-    return float(os.environ.get("EVAL_THRESHOLD") or 85)
+    return float(os.environ.get("EVAL_THRESHOLD") or 90)
 
 
 def load_companies(path: Path = COMPANIES_FILE) -> list[Company]:

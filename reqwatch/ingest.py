@@ -1,4 +1,4 @@
-"""python -m reqwatch.ingest --once [--dry-run]"""
+"""python -m reqwatch.ingest --once [--dry-run | --no-email]"""
 
 import argparse
 import sys
@@ -50,7 +50,7 @@ def _row(name: str, counts: Counter[str]) -> str:
     return f"{name:<24}{counts['jobs']:>7}{families}{counts['lost']:>8}"
 
 
-def ingest_once() -> int:
+def ingest_once(*, email: bool = True) -> int:
     """One hourly run: read every board, save, then send any digest that is due."""
     now = datetime.now(UTC)
     with connect() as conn:
@@ -74,7 +74,8 @@ def ingest_once() -> int:
     problems = [f"{name}: {reason}" for name, reason in summary.failures.items()]
     print("".join(f"board failed, nothing changed for it: {line}\n" for line in problems), end="")
     errors = run_errors(summary, previous, now)
-    errors += _send_due()
+    if email:
+        errors += _send_due()
     for error in errors:
         print(f"ERROR: {error}")
     return 1 if errors else 0
@@ -107,9 +108,10 @@ def main() -> int:
     parser = argparse.ArgumentParser(prog="python -m reqwatch.ingest")
     parser.add_argument("--once", action="store_true", required=True, help="run one ingest")
     parser.add_argument("--dry-run", action="store_true", help="read the boards, save nothing")
+    parser.add_argument("--no-email", action="store_true", help="save the jobs, send nothing")
     args = parser.parse_args()
     if not args.dry_run:
-        return ingest_once()
+        return ingest_once(email=not args.no_email)
     with PoliteClient(user_agent()) as client:
         results = list(read_boards(client, load_companies()))
     print(report(results))

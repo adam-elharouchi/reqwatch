@@ -47,13 +47,24 @@ def load_subscribers(path: Path = SUBSCRIBERS_FILE) -> list[Subscriber]:
             continue
         if "@" not in email:
             raise ValueError("a confirmed subscriber has no address; is ADMIN_EMAIL set?")
-        filters = Filters(
-            _known(entry, "families", [name for name in FAMILIES if name != "OTHER"]),
-            _known(entry, "levels", LEVELS),
-            _known(entry, "buckets", [name for name in BUCKETS if name != UNKNOWN]),
-        )
-        subscribers.append(Subscriber(email, confirmed_at, filters))
+        subscribers.append(Subscriber(email, confirmed_at, _filters(entry)))
     return subscribers
+
+
+def load_filters(path: Path = SUBSCRIBERS_FILE) -> Filters:
+    """Only the filters, so a preview works before any address is set."""
+    entries = (yaml.safe_load(path.read_text(encoding="utf-8")) or {}).get("subscribers") or []
+    if not entries:
+        raise ValueError(f"no subscriber in {path.name}")
+    return _filters(entries[0])
+
+
+def _filters(entry: dict) -> Filters:
+    return Filters(
+        _known(entry, "families", [name for name in FAMILIES if name != "OTHER"]),
+        _known(entry, "levels", LEVELS),
+        _known(entry, "buckets", [name for name in BUCKETS if name != UNKNOWN]),
+    )
 
 
 def _known(entry: dict, name: str, allowed) -> frozenset[str]:

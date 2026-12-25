@@ -178,7 +178,7 @@ def _create(
         )
         filters = Filters(*(frozenset(subscriber[k]) for k in ("families", "levels", "buckets")))
         listings = choose(
-            filters, _new_listings(conn, window_start or now - FIRST_DIGEST_WINDOW, window_end)
+            filters, new_listings(conn, window_start or now - FIRST_DIGEST_WINDOW, window_end)
         )
         digest = build_digest(listings, slot, now, unsubscribe_to)
         # An 'empty' row uses up the slot, so a job found at 11:00 waits for 16:30.
@@ -208,7 +208,7 @@ def _create(
     return row["id"] if row else None
 
 
-def _new_listings(conn: Connection, after: datetime, until: datetime) -> list[Listing]:
+def new_listings(conn: Connection, after: datetime, until: datetime) -> list[Listing]:
     rows = conn.execute(
         "SELECT p.id, c.name AS company, c.ats, p.title, p.url, p.location_raw, p.location_buckets,"
         " p.family, p.level, p.published_at, p.first_seen_at, p.repost_of IS NOT NULL AS is_repost"

@@ -37,4 +37,4 @@ jobs:
       - run: pytest
       - run: python -m reqwatch.eval
         env:
-          EVAL_THRESHOLD: "85"
+          EVAL_THRESHOLD: "90"
