@@ -1,4 +1,4 @@
-// Joins the frames from film.mjs: swift encode.swift FRAMES_DIR OUT.mp4 OUT.gif GIF_SCENES
+// Joins the frames from film.mjs: swift encode.swift OUT_DIR/film OUT.mp4 OUT.gif GIF_SECONDS
 import AVFoundation
 import AppKit
 import ImageIO
@@ -8,15 +8,11 @@ let args = CommandLine.arguments
 let root = URL(fileURLWithPath: args[1])
 let fps: Int32 = 30, width = 1920, height = 1080
 let files = FileManager.default
-func frames(_ scene: String) -> [URL] {
-    let dir = root.appendingPathComponent(scene)
-    return try! files.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil)
-        .filter { $0.pathExtension == "jpg" }.sorted { $0.lastPathComponent < $1.lastPathComponent }
-}
+let frames = try! files.contentsOfDirectory(at: root, includingPropertiesForKeys: nil)
+    .filter { $0.pathExtension == "jpg" }.sorted { $0.lastPathComponent < $1.lastPathComponent }
 func image(_ url: URL) -> CGImage {
     CGImageSourceCreateImageAtIndex(CGImageSourceCreateWithURL(url as CFURL, nil)!, 0, nil)!
 }
-let order = ["a_board", "c_run", "d_email", "b_slider", "e_page", "f_end"]
 
 let movie = URL(fileURLWithPath: args[2])
 try? files.removeItem(at: movie)
@@ -34,7 +30,7 @@ writer.add(input)
 writer.startWriting()
 writer.startSession(atSourceTime: .zero)
 var count: Int64 = 0
-for url in order.flatMap(frames) {
+for url in frames {
     autoreleasepool {
         while !input.isReadyForMoreMediaData { usleep(2000) }
         var buffer: CVPixelBuffer?
@@ -55,8 +51,8 @@ writer.finishWriting { done.signal() }
 done.wait()
 print("video", Double(count) / Double(fps), "s", writer.status == .completed ? "ok" : "\(String(describing: writer.error))")
 
-// The GIF: every third frame of the chosen scenes, 800 px wide.
-let picked = args[4].split(separator: ",").flatMap { frames(String($0)) }.enumerated().filter { $0.offset % 3 == 0 }.map(\.element)
+// The GIF: every third frame of the opening, 800 px wide.
+let picked = frames.prefix(Int(Double(args[4])! * Double(fps))).enumerated().filter { $0.offset % 3 == 0 }.map(\.element)
 let gif = CGImageDestinationCreateWithURL(URL(fileURLWithPath: args[3]) as CFURL, UTType.gif.identifier as CFString, picked.count, nil)!
 CGImageDestinationSetProperties(gif, [kCGImagePropertyGIFDictionary: [kCGImagePropertyGIFLoopCount: 0]] as CFDictionary)
 for url in picked {

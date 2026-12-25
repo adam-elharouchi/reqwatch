@@ -5,9 +5,9 @@
 Reqwatch reads the public job boards of 70 companies every hour, records when it first saw each
 job, and emails the new ones that match a filter at 09:30 and 16:30 Eastern.
 
-[<img src="docs/images/demo.gif" width="720" alt="Demo: the board of new jobs flips into place, a run reads 70 job boards in 77 seconds, and a slider shows when each job would be emailed">](https://adam-elharouchi.github.io/reqwatch/)
+[<img src="docs/images/demo.gif" width="720" alt="Demo: the board of new jobs flips into place, then dragging the slider shows when a job posted at that hour would be spotted and emailed">](https://adam-elharouchi.github.io/reqwatch/)
 
-*The live site and a real run on December 24, 2026. The run is sped up.*
+*Filmed on the live site, December 24, 2026.*
 
 Applying early matters, so every job in the email says how long ago it was found:
 
