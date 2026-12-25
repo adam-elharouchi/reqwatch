@@ -1,3 +1,6 @@
+import subprocess
+import sys
+
 import pytest
 
 from reqwatch.config import load_companies, user_agent
@@ -30,3 +33,12 @@ def test_user_agent_includes_the_contact_only_when_set(monkeypatch):
     assert user_agent() == "Reqwatch/1.0"
     monkeypatch.setenv("CONTACT_EMAIL", "me@example.com")
     assert user_agent() == "Reqwatch/1.0 (me@example.com)"
+
+
+@pytest.mark.parametrize(
+    "module", ["db.migrate", "companies", "ingest", "digest.__main__", "stats", "subscribers"]
+)
+def test_every_command_reads_the_env_file(module):
+    """Settings load when reqwatch.config is imported, so each command has to import it."""
+    code = f"import sys, reqwatch.{module}; sys.exit('reqwatch.config' not in sys.modules)"
+    assert subprocess.run([sys.executable, "-c", code]).returncode == 0

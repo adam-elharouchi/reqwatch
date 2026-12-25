@@ -6,6 +6,8 @@ from typing import Any
 import psycopg
 from psycopg.rows import DictRow, dict_row
 
+import reqwatch.config  # noqa: F401  (loads .env)
+
 Connection = psycopg.Connection[DictRow]
 
 
