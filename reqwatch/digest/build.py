@@ -12,14 +12,20 @@ from reqwatch.match import Listing
 
 STALE_AFTER = timedelta(hours=24)
 PLACES_SHOWN = 3
+COMPANIES_IN_SUBJECT = 3
 
 FAMILY_LABELS = {
-    "DATA_ANALYTICS": "DATA & ANALYTICS",
-    "STRATEGY_OPS": "STRATEGY & OPERATIONS",
-    "FINANCE": "FINANCE",
-    "PRODUCT": "PRODUCT",
+    "DATA_ANALYTICS": "Data & analytics",
+    "STRATEGY_OPS": "Strategy & operations",
+    "FINANCE": "Finance",
+    "PRODUCT": "Product",
 }
-LEVEL_LABELS = {"INTERN": "INTERN", "NEW_GRAD": "NEW GRAD", "MID": "MID", "SENIOR": "SENIOR"}
+LEVEL_LABELS = {
+    "INTERN": "internship",
+    "NEW_GRAD": "new grad",
+    "MID": "no level given",
+    "SENIOR": "senior",
+}
 ATS_LABELS = {"greenhouse": "Greenhouse", "lever": "Lever", "ashby": "Ashby"}
 
 
@@ -36,44 +42,52 @@ def build_digest(
     """None when there is nothing to send: an empty digest never exists."""
     if not listings:
         return None
-    count = f"{len(listings)} NEW POSTING{'' if len(listings) == 1 else 'S'}"
-    families = [
-        label for family, label in FAMILY_LABELS.items() if family in {x.family for x in listings}
-    ]
+    count = f"{len(listings)} new job{'' if len(listings) == 1 else 's'}"
+    groups = _groups(listings, now)
     page = render.Page(
-        dateline=f"{slot.day:%A, %B} {slot.day.day}, {slot.day.year} · {slot.name} ET".upper(),
-        count=count,
-        groups=_groups(listings, now),
+        date=f"{slot.day:%A, %B} {slot.day.day}",
+        time=slot.name,
+        headline=f"{count} landed",
+        groups=groups,
         unsubscribe_url=f"mailto:{unsubscribe_to}?subject=UNSUBSCRIBE",
     )
     return Digest(
-        subject=f"{count} · {', '.join(families)} · {_day(slot.day)}, {slot.name}",
+        subject=f"{count}: {_companies([group.company for group in groups])}",
         text=render.text(page),
         html=render.html(page),
     )
 
 
+def _companies(names: list[str]) -> str:
+    """Lyft / Lyft and OpenAI / Lyft, OpenAI, Ramp and 2 more"""
+    shown, more = names[:COMPANIES_IN_SUBJECT], len(names) - COMPANIES_IN_SUBJECT
+    if more > 0:
+        return f"{', '.join(shown)} and {more} more"
+    return " and ".join(filter(None, [", ".join(shown[:-1]), shown[-1]]))
+
+
 def _groups(listings: Sequence[Listing], now: datetime) -> list[render.Group]:
     ordered = sorted(listings, key=lambda x: x.company.casefold())  # stable: keeps newest first
     return [
-        render.Group(company.upper(), [_row(listing, now) for listing in group])
+        render.Group(company, [_row(listing, now) for listing in group])
         for company, group in groupby(ordered, key=lambda x: x.company)
     ]
 
 
 def _row(listing: Listing, now: datetime) -> render.Row:
-    label = f"{FAMILY_LABELS[listing.family]} · {LEVEL_LABELS[listing.level]}"
     age = now - listing.first_seen_at
     published = listing.published_at
     was_old = published is not None and listing.first_seen_at - published > STALE_AFTER
     return render.Row(
-        label=f"{label} · REPOSTED" if listing.is_repost else label,
-        title=f"{listing.title} — {listing.company}",
+        title=" ".join(listing.title.split()),
         url=listing.url,
-        location=short_location(listing.location_raw),
-        first_seen=f"FIRST SEEN {ago(age)}",
+        place=short_location(listing.location_raw),
+        clock=f"{listing.first_seen_at.astimezone(EASTERN):%H:%M}",
+        age=ago(age),
         stale=age > STALE_AFTER,
-        published=f"PUBLISHED {_published(published, now)}" if published and was_old else "",
+        repost=listing.is_repost,
+        details=f"{FAMILY_LABELS[listing.family]}, {LEVEL_LABELS[listing.level]}",
+        published=_published(published, now) if published and was_old else "",
         source=ATS_LABELS[listing.ats],
     )
 
@@ -81,18 +95,19 @@ def _row(listing: Listing, now: datetime) -> render.Row:
 def ago(age: timedelta) -> str:
     minutes = max(1, int(age.total_seconds() // 60))
     if minutes < 60:
-        return f"{minutes} MIN AGO"
+        return f"{minutes} min ago"
     if minutes < 24 * 60:
-        return f"{minutes // 60} H AGO"
-    return f"{minutes // (24 * 60)} D AGO"
+        return f"{minutes // 60} h ago"
+    days = minutes // (24 * 60)
+    return f"{days} day{'' if days == 1 else 's'} ago"
 
 
 def short_location(raw: str) -> str:
     """Some jobs list 20 places. Show the first few and count the rest."""
     places = list(dict.fromkeys(p.strip() for p in re.split(r"[|;]", raw) if p.strip()))
     if len(places) <= PLACES_SHOWN:
-        return " / ".join(places)
-    return " / ".join(places[:PLACES_SHOWN]) + f" +{len(places) - PLACES_SHOWN} MORE"
+        return "; ".join(places)
+    return "; ".join(places[:PLACES_SHOWN]) + f" +{len(places) - PLACES_SHOWN} more"
 
 
 def _published(published: datetime, now: datetime) -> str:
@@ -102,4 +117,4 @@ def _published(published: datetime, now: datetime) -> str:
 
 
 def _day(day) -> str:
-    return f"{day:%b} {day.day}".upper()
+    return f"{day:%b} {day.day}"

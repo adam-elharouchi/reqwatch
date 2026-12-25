@@ -4,6 +4,7 @@ from datetime import UTC, date, datetime, time, timedelta
 import httpx
 import pytest
 
+from reqwatch.digest import render
 from reqwatch.digest.build import ago, build_digest, short_location
 from reqwatch.digest.send import Email, KeyUsedError, ResendSender, SendError
 from reqwatch.digest.slots import Slot, latest_slot
@@ -81,28 +82,52 @@ def test_wording_matches_the_design():
         NOW,
         "admin@example.com",
     )
-    assert digest.subject == "2 NEW POSTINGS · DATA & ANALYTICS · DEC 28, 09:30"
+    assert digest.subject == "2 new jobs: Example Co and Sample Inc"
     assert digest.text == (
         """\
-REQWATCH · MONDAY, DECEMBER 28, 2026 · 09:30 ET
-2 NEW POSTINGS
+2 new jobs landed
+Reqwatch, Monday, December 28, 09:30 ET
 
-EXAMPLE CO
-DATA & ANALYTICS · NEW GRAD
-Data Analyst, New Grad — Example Co
-Boston, MA · FIRST SEEN 47 MIN AGO · Greenhouse
+
+Example Co
+Data Analyst, New Grad
+Boston, MA
+Spotted 47 min ago, at 08:53 ET
+Data & analytics, new grad. Via Greenhouse.
 https://example.com/jobs/1
 
-SAMPLE INC
-DATA & ANALYTICS · NEW GRAD · REPOSTED
-Analytics Associate — Sample Inc
-Remote - US · FIRST SEEN 3 H AGO · PUBLISHED DEC 21 · Ashby
+
+Sample Inc
+Analytics Associate (repost)
+Remote - US
+Spotted 3 h ago, at 06:40 ET
+Data & analytics, new grad. Published Dec 21. Via Ashby.
 https://example.com/jobs/2
+
 
 You get this because you signed up for Reqwatch.
 Unsubscribe: mailto:admin@example.com?subject=UNSUBSCRIBE
 """
     )
+
+
+@pytest.mark.parametrize(
+    ("companies", "expected"),
+    [
+        ("A", "1 new job: A"),
+        ("ABC", "3 new jobs: A, B and C"),
+        ("ABCDE", "5 new jobs: A, B, C and 2 more"),
+        ("AAB", "3 new jobs: A and B"),
+    ],
+)
+def test_subject_names_the_companies(companies, expected):
+    jobs = [listing(n, company=name) for n, name in enumerate(companies)]
+    assert build_digest(jobs, SLOT, NOW, "a@b.c").subject == expected
+
+
+def test_html_loads_nothing_from_outside():
+    html = build_digest([listing()], SLOT, NOW, "a@b.c").html
+    assert not any(tag in html for tag in ("<img", "<script", "<link", "url(", "@import"))
 
 
 def test_an_empty_digest_does_not_exist():
@@ -120,18 +145,19 @@ def test_job_text_is_escaped_in_html():
 def test_postings_older_than_a_day_are_marked_stale():
     old = build_digest([listing(first_seen_at=NOW - timedelta(days=2))], SLOT, NOW, "a@b.c")
     fresh = build_digest([listing()], SLOT, NOW, "a@b.c")
-    assert "FIRST SEEN 2 D AGO" in old.text
-    assert "#8a6d1f" in old.html and "#8a6d1f" not in fresh.html
+    assert "Spotted 2 days ago" in old.text
+    dimmed = f"color:{render.MUTED};font-family"
+    assert dimmed in old.html and dimmed not in fresh.html
 
 
 @pytest.mark.parametrize(
     ("age", "expected"),
     [
-        (timedelta(seconds=5), "1 MIN AGO"),
-        (timedelta(minutes=59), "59 MIN AGO"),
-        (timedelta(minutes=60), "1 H AGO"),
-        (timedelta(hours=23, minutes=59), "23 H AGO"),
-        (timedelta(hours=24), "1 D AGO"),
+        (timedelta(seconds=5), "1 min ago"),
+        (timedelta(minutes=59), "59 min ago"),
+        (timedelta(minutes=60), "1 h ago"),
+        (timedelta(hours=23, minutes=59), "23 h ago"),
+        (timedelta(hours=24), "1 day ago"),
     ],
 )
 def test_ago(age, expected):
@@ -139,8 +165,8 @@ def test_ago(age, expected):
 
 
 def test_long_location_lists_are_shortened():
-    assert short_location("A | B; C") == "A / B / C"
-    assert short_location("A | B | A | C | D | E") == "A / B / C +2 MORE"
+    assert short_location("A | B; C") == "A; B; C"
+    assert short_location("A | B | A | C | D | E") == "A; B; C +2 more"
 
 
 EMAIL = Email("reader@example.com", "s", "<p>h</p>", "t", "admin@example.com", "key-1")

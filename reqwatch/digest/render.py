@@ -1,25 +1,37 @@
-"""The digest as plain text and as HTML, following the design system in CLAUDE.md."""
+"""The digest as plain text and as HTML: the site's arrivals board, in what email apps support.
+
+Email apps drop web fonts, grids and scripts, so this is tables, inline styles and common fonts.
+"""
 
 from dataclasses import dataclass
 from html import escape
 
+SITE = "https://adam-elharouchi.github.io/reqwatch/"
 REASON = "You get this because you signed up for Reqwatch."
 
-PAPER, INK, GRAPHITE, RULE = "#f6f3ea", "#161616", "#6b675d", "#d8d1c0"
-ACCENT, STALE = "#0b5d3b", "#8a6d1f"
-SERIF = "Georgia, 'Times New Roman', serif"
-MONO = "'Courier New', Courier, monospace"
-LABEL = f"font-family:{MONO};font-size:12px;line-height:16px;letter-spacing:0.08em"
+# The site's colours (web/static/tokens.css) as hex, which every email app understands.
+ORANGE, INK, FLAP, PALE, MUTED, RULE = (
+    "#ff7221",
+    "#0c1526",
+    "#1d273a",
+    "#e6f1f8",
+    "#b3c4d0",
+    "#364155",
+)
+SANS = "Verdana,Geneva,sans-serif"
+MONO = "Menlo,Consolas,'Courier New',monospace"
 
 
 @dataclass(frozen=True, slots=True)
 class Row:
-    label: str
     title: str
     url: str
-    location: str
-    first_seen: str
+    place: str
+    clock: str  # when it was first seen, "08:53"
+    age: str  # "47 min ago"
     stale: bool
+    repost: bool
+    details: str  # "Data & analytics, new grad"
     published: str  # empty unless the job was already old when first seen
     source: str
 
@@ -32,46 +44,73 @@ class Group:
 
 @dataclass(frozen=True, slots=True)
 class Page:
-    dateline: str
-    count: str
+    date: str
+    time: str
+    headline: str
     groups: list[Group]
     unsubscribe_url: str
 
 
 def text(page: Page) -> str:
-    lines = [f"REQWATCH · {page.dateline}", page.count]
+    lines = [page.headline, f"Reqwatch, {page.date}, {page.time} ET"]
     for group in page.groups:
-        lines += ["", group.company]
+        lines += ["", "", group.company]
         for number, row in enumerate(group.rows):
-            facts = [row.location, row.first_seen, row.published, row.source]
             if number:
                 lines.append("")
-            lines += [row.label, row.title, " · ".join(filter(None, facts)), row.url]
-    return "\n".join([*lines, "", REASON, f"Unsubscribe: {page.unsubscribe_url}", ""])
+            lines += [
+                f"{row.title} (repost)" if row.repost else row.title,
+                row.place,
+                f"Spotted {row.age}, at {row.clock} ET",
+                _small_print(row),
+                row.url,
+            ]
+    return "\n".join([*lines, "", "", REASON, f"Unsubscribe: {page.unsubscribe_url}", ""])
+
+
+def _small_print(row: Row) -> str:
+    published = f"Published {row.published}. " if row.published else ""
+    return f"{row.details}. {published}Via {row.source}."
 
 
 def html(page: Page) -> str:
-    groups = "\n".join(_group(group) for group in page.groups)
+    groups = "\n".join(_group(group, first=n == 0) for n, group in enumerate(page.groups))
+    companies = ", ".join(group.company for group in page.groups)
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{escape(page.count)}</title>
+<meta name="color-scheme" content="light only">
+<meta name="supported-color-schemes" content="light only">
+<title>{escape(page.headline)}</title>
 </head>
-<body style="margin:0;padding:0;background:{PAPER};color:{INK}">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:{PAPER}">
-<tr><td style="padding:24px 16px 32px">
-<div style="max-width:560px;margin:0 auto">
-<p style="margin:0 0 4px;font-family:{SERIF};font-size:28px;line-height:32px">REQWATCH</p>
-<p style="margin:0;{LABEL};color:{GRAPHITE}">{escape(page.dateline)}</p>
-<p style="margin:12px 0 0;padding:8px 0;border-top:3px double {INK};\
-border-bottom:1px solid {INK};{LABEL}">{escape(page.count)}</p>
+<body style="margin:0;padding:0;background-color:{ORANGE};color:{INK}">
+<div style="display:none;max-height:0;overflow:hidden">{escape(companies)}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" \
+bgcolor="{ORANGE}" style="background-color:{ORANGE}">
+<tr><td align="center" style="padding:24px 12px 32px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" \
+style="max-width:600px;text-align:left">
+<tr>
+<td style="padding:0 4px;font-family:{SANS};font-size:18px;line-height:24px;font-weight:bold">\
+<a href="{SITE}" style="color:{INK};text-decoration:none">Reqwatch</a></td>
+<td align="right" style="padding:0 4px;font-family:{SANS};font-size:13px;line-height:24px;\
+color:{INK}">{escape(page.date)}, {escape(page.time)}</td>
+</tr>
+<tr><td colspan="2" style="padding:28px 4px 24px">
+<h1 style="margin:0;font-family:{SANS};font-size:36px;line-height:40px;font-weight:bold;\
+letter-spacing:-1px;color:{INK}">{escape(page.headline)}</h1>
+</td></tr>
+<tr><td colspan="2" bgcolor="{INK}" style="background-color:{INK};padding:4px 20px 12px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
 {groups}
-<p style="margin:32px 0 0;padding:12px 0 0;border-top:1px solid {INK};font-family:{SERIF};\
-font-size:14px;line-height:20px;color:{GRAPHITE}">{escape(REASON)}<br>
-<a href="{escape(page.unsubscribe_url)}" style="color:{ACCENT}">Unsubscribe</a></p>
-</div>
+</table>
+</td></tr>
+<tr><td colspan="2" style="padding:24px 4px 0;font-family:{SANS};font-size:13px;\
+line-height:20px;color:{INK}">{escape(REASON)}<br>
+<a href="{escape(page.unsubscribe_url)}" style="color:{INK}">Unsubscribe</a></td></tr>
+</table>
 </td></tr>
 </table>
 </body>
@@ -79,27 +118,42 @@ font-size:14px;line-height:20px;color:{GRAPHITE}">{escape(REASON)}<br>
 """
 
 
-def _group(group: Group) -> str:
-    rows = "\n".join(_row(row, first=number == 0) for number, row in enumerate(group.rows))
-    return f"""<h2 style="margin:16px 0 0;font-family:{SERIF};font-size:16px;line-height:24px;\
-font-weight:bold;letter-spacing:0.08em">{escape(group.company)}</h2>
+def _group(group: Group, *, first: bool) -> str:
+    border = "" if first else f"border-top:1px solid {RULE};"
+    rows = "\n".join(_row(row) for row in group.rows)
+    return f"""<tr><td style="{border}padding:20px 0 0">
+<h2 style="margin:0;font-family:{SANS};font-size:16px;line-height:22px;font-weight:bold;\
+color:{ORANGE}">{escape(group.company)}</h2>
+</td></tr>
 {rows}"""
 
 
-def _row(row: Row, *, first: bool) -> str:
-    border = "" if first else f"border-top:1px solid {RULE};"
-    seen = f'<span style="color:{STALE if row.stale else ACCENT}">{escape(row.first_seen)}</span>'
-    # Only the location may wrap; the dot stays with the fact before it.
-    facts = [escape(row.location), *map(_unbroken, (seen, escape(row.published), row.source))]
-    return f"""<div style="{border}padding:8px 0">
-<p style="margin:0;{LABEL};color:{GRAPHITE}">{escape(row.label)}</p>
-<p style="margin:0;font-family:{SERIF};font-size:20px;line-height:26px">\
-<a href="{escape(row.url)}" style="color:{ACCENT};text-decoration:underline">\
+def _row(row: Row) -> str:
+    age = MUTED if row.stale else PALE
+    repost = (
+        f'&nbsp; <span style="padding:2px 8px;background-color:{ORANGE};color:{INK};'
+        f'font-weight:bold">Repost</span>'
+        if row.repost
+        else ""
+    )
+    return f"""<tr><td style="padding:12px 0 20px">
+<p style="margin:0;font-family:{SANS};font-size:13px;line-height:28px;color:{age}">\
+{_flaps(row.clock, MUTED if row.stale else ORANGE)}&nbsp; Spotted {escape(row.age)}{repost}</p>
+<p style="margin:6px 0 0;font-family:{SANS};font-size:19px;line-height:26px;font-weight:bold">\
+<a href="{escape(row.url)}" style="color:{PALE};text-decoration:underline">\
 {escape(row.title)}</a></p>
-<p style="margin:0;font-family:{MONO};font-size:12px;line-height:18px;color:{GRAPHITE}">\
-{"&nbsp;· ".join(filter(None, facts))}</p>
-</div>"""
+<p style="margin:6px 0 0;font-family:{SANS};font-size:15px;line-height:22px;color:{PALE}">\
+{escape(row.place)}</p>
+<p style="margin:2px 0 0;font-family:{SANS};font-size:13px;line-height:20px;color:{MUTED}">\
+{escape(_small_print(row))}</p>
+</td></tr>"""
 
 
-def _unbroken(fact: str) -> str:
-    return f'<span style="white-space:nowrap">{fact}</span>' if fact else ""
+def _flaps(clock: str, color: str) -> str:
+    """One dark cell per character, like the board on the site."""
+    style = (
+        f"display:inline-block;width:17px;margin-right:2px;background-color:{FLAP};color:{color};"
+        f"font-family:{MONO};font-size:17px;line-height:26px;text-align:center"
+    )
+    cells = "".join(f'<span aria-hidden="true" style="{style}">{c}</span>' for c in clock)
+    return f'<span style="white-space:nowrap" aria-label="{clock}">{cells}</span>'

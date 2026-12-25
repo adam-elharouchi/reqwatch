@@ -8,7 +8,7 @@ Reqwatch watches the public job boards of about 50 target companies on Greenhous
 4. classifies each posting by role family and level using rules,
 5. emails each subscriber the new postings that match their filters, at 09:30 and 16:30 Eastern, grouped by company.
 
-The core of the product is the **first-seen timestamp**. Applying early matters, so every posting carries `FIRST SEEN 47 MIN AGO`, and the system measures its own alert latency.
+The core of the product is the **first-seen timestamp**. Applying early matters, so every posting carries `Spotted 47 min ago`, and the system measures its own alert latency.
 
 **Demo moment (under 60 seconds):** start one ingest run → a digest arrives in Adam's inbox with new postings → open one → the stats page on GitHub Pages shows the updated numbers.
 
@@ -160,34 +160,36 @@ CI runs on every push: ruff, pytest (Postgres service container), and `python -m
 
 ### The anchor
 **Site = the arrivals board at an airport** (Adam, 2026-12-24: no newspaper look, be creative). A new job landing is an arrival. Orange field, pale sky, dark split-flap board of real jobs. Three adjectives: **bright, exact, awake.**
-**Email = a wire bulletin.** Text-first: the plain-text part must read well on its own. The HTML part is a single column with listings as rows.
+**Email = the same board, in an inbox.** Orange page, dark board, flap-style times, jobs grouped by company. The plain-text part must read well on its own.
 
 ### Tokens (`reqwatch/web/static/tokens.css`)
 The file is the source of truth. Roles: `--color-field` (windsock orange), `--color-paper-2` (sky), `--color-paper` (page), `--color-ink` (text and board), `--color-flap` / `--color-flap-ink` (board cells). Spacing uses `--space-*`; corners are square.
 
-Faces: B612 for everything, B612 Mono for flaps, figures and code, self-hosted from `@fontsource` with no Google Fonts request. **Email exception:** email clients don't load web fonts, so email uses Georgia and a monospace stack with inline styles only.
+Faces: B612 for everything, B612 Mono for flaps, figures and code, self-hosted from `@fontsource` with no Google Fonts request. **Email exception:** email clients don't load web fonts, so email uses Verdana and a monospace stack, tables, inline styles and hex colours only.
 
 ### Listing format (email)
 ```
-DATA & ANALYTICS · NEW GRAD
-Analyst, Strategy & Operations — Ramp
-New York, NY · FIRST SEEN 47 MIN AGO · Ashby
+Example Co
+Data Analyst, New Grad
+Boston, MA
+Spotted 47 min ago, at 08:53 ET
+Data & analytics, new grad. Via Greenhouse.
 ```
-Postings older than 24 h when sent show `FIRST SEEN 2 D AGO` in `--stale`. Reposts carry `REPOSTED`. A job already more than 24 h old when first seen also shows its publish date: `PUBLISHED DEC 21`. A day with no matches sends nothing; never send an empty digest.
+The subject names the companies: `2 new jobs: Lyft and OpenAI`. Postings older than 24 h when sent have dimmed times. Reposts carry a `Repost` tag. A job already more than 24 h old when first seen also shows its publish date. A day with no matches sends nothing; never send an empty digest.
 
 ### Pages
 - **Landing page** (static, GitHub Pages, rebuilt every run): the 8 newest jobs across all companies, a slider that answers "when would I hear?", every company, three guarantees, the log (postings seen, last run, both medians, digests sent, confirmed subscribers), setup commands. Never show a subscriber's filter or matches.
 - Later, with a web app: `/`, `/confirm/<token>`, `/prefs/<token>`, `/unsubscribe/<token>`. One column, one action each.
 
 ### Copy voice
-Site: plain sentence case, short. Email: classifieds-terse, `CONFIRM YOUR ADDRESS`, `3 NEW POSTINGS`, `YOU'RE OUT. NO MORE EMAIL.` No exclamation marks, no "🚀", no "We're excited".
+Site: plain sentence case, short. Email: the same voice, `3 new jobs landed`. No exclamation marks, no "🚀", no "We're excited".
 
 ### BANNED — do not produce any of these
 - Inter, Roboto, Arial, system-ui or Poppins as a visible typeface on the site
 - Gradients; purple/indigo; dark-mode "SaaS" hero sections
 - Rounded cards, drop shadows, `border-radius` > 0
 - Charts, KPI tiles, dashboards. The log is one figure and a table.
-- Newspaper styling on the site: cream paper, serifs, small caps, datelines
+- Newspaper styling on the site or in email: cream paper, serifs, small caps, datelines
 - Emoji, icon libraries, spinners, toasts, modals
 - Tracking pixels and third-party analytics scripts
 - Centered body text; gray-50/slate backgrounds

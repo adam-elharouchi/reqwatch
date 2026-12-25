@@ -241,24 +241,29 @@ A pipeline in GitHub Actions that emails Adam twice a day. There is no web app, 
    - **Draft:** if Resend says the key was already used for a different email, the row is dropped at once, because retrying can't work.
 4. **Decided — unsubscribe → ADR-0006:** a `mailto:` address in the `List-Unsubscribe` header and the footer, handled by hand. A later web app uses a POST header plus a link to a one-button form.
 5. **Decided — school mail:** before inviting anyone, send a digest to Adam's own school address and check where it lands. Needs a verified domain. It covers one school on one day.
-6. **Draft — wording** (example jobs are made up):
+6. **Draft — wording** (example jobs are made up; restyled 2026-12-24 to match the site's arrivals board):
    ```
-   Subject: 2 NEW POSTINGS · DATA & ANALYTICS · DEC 28, 09:30
+   Subject: 2 new jobs: Example Co and Sample Inc
 
-   REQWATCH · MONDAY, DECEMBER 28, 2026 · 09:30 ET
-   2 NEW POSTINGS
+   2 new jobs landed
+   Reqwatch, Monday, December 28, 09:30 ET
 
-   EXAMPLE CO
-   DATA & ANALYTICS · NEW GRAD
-   Data Analyst, New Grad — Example Co
-   Boston, MA · FIRST SEEN 47 MIN AGO · Greenhouse
+
+   Example Co
+   Data Analyst, New Grad
+   Boston, MA
+   Spotted 47 min ago, at 08:53 ET
+   Data & analytics, new grad. Via Greenhouse.
    https://example.com/jobs/1
 
-   SAMPLE INC
-   DATA & ANALYTICS · NEW GRAD · REPOSTED
-   Analytics Associate — Sample Inc
-   Remote - US · FIRST SEEN 3 H AGO · PUBLISHED DEC 21 · Ashby
+
+   Sample Inc
+   Analytics Associate (repost)
+   Remote - US
+   Spotted 3 h ago, at 06:40 ET
+   Data & analytics, new grad. Published Dec 21. Via Ashby.
    https://example.com/jobs/2
+
 
    You get this because you signed up for Reqwatch.
    Unsubscribe: mailto:<Adam's email>?subject=UNSUBSCRIBE

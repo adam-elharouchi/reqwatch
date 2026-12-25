@@ -8,9 +8,9 @@ job, and emails the new ones that match a filter at 09:30 and 16:30 Eastern.
 Applying early matters, so every job in the email says how long ago it was found:
 
 ```
-DATA & ANALYTICS · NEW GRAD
-Data Analyst, New Grad — Example Co
-Boston, MA · FIRST SEEN 47 MIN AGO · Greenhouse
+Data Analyst, New Grad
+Boston, MA
+Spotted 47 min ago, at 08:53 ET
 ```
 
 <img src="docs/images/digest.png" width="320" alt="A digest email with four sample job postings, grouped by company">
@@ -37,7 +37,7 @@ flowchart LR
 - **One format from three.** Each board has its own adapter. Everything after it works on one `Posting` type.
 - **The first-seen time never changes.** Not when a job is edited, closes and comes back, or is republished under a new ID.
 - **A broken board is not a closed board.** A timeout, an error, or 0 jobs where there were some changes nothing for that company. A job closes only after 3 successful reads in a row without it.
-- **Reposts are labelled.** Same company, title and location as a job that just disappeared, under a new ID: it's sent as `REPOSTED`.
+- **Reposts are labelled.** Same company, title and location as a job that just disappeared, under a new ID: it's sent with a `Repost` tag.
 - **No double emails.** The finished email is saved before it's sent. After a crash, the next run repeats the same request with the same idempotency key, so Resend delivers it once.
 
 ## Run it

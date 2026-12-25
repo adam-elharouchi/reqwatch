@@ -91,7 +91,7 @@ def test_a_match_is_sent_once(conn, resend):
     assert send(conn, resend, MORNING + timedelta(hours=1)).sent == 0
     [email] = resend.inbox
     assert email.to == READER
-    assert email.subject == "1 NEW POSTING · DATA & ANALYTICS · DEC 28, 09:30"
+    assert email.subject == "1 new job: Ramp"
     assert "Senior" not in email.text
 
 
@@ -223,7 +223,7 @@ def test_preview_needs_no_settings_and_changes_nothing(conn, monkeypatch):
     monkeypatch.setenv("EMAIL_HASH_KEY", "")
     ingest(conn, MORNING, "Data Analyst, New Grad")
     digest = preview(conn, MORNING)
-    assert digest.subject == "1 NEW POSTING · DATA & ANALYTICS · DEC 28, 09:30"
+    assert digest.subject == "1 new job: Ramp"
     assert statuses(conn) == []
     assert preview(conn, MORNING + timedelta(hours=49)) is None
 
