@@ -47,6 +47,18 @@ for (const width of [320, 390, 641, 768, 961, 1280, 1920]) {
   assert.deepEqual(await cutOff(), [], `cut off at ${width}px`);
 }
 
+// The longest "Last check" value must not squeeze the log's labels into a sliver.
+await page.$eval(".log td", (el) => { el.textContent = "Dec 24, 22:02 ET, 12 boards failed"; });
+for (const width of [320, 390, 961, 1280, 1920]) {
+  await page.setViewportSize({ width, height: 800 });
+  const lines = await page.$$eval(".log th", (els) => els.map((el) => {
+    const text = document.createRange();
+    text.selectNodeContents(el);
+    return new Set([...text.getClientRects()].map((box) => Math.round(box.top))).size;
+  }));
+  assert.ok(Math.max(...lines) <= 2, `log labels take ${lines} lines at ${width}px`);
+}
+
 const context = await browser.newContext({ javaScriptEnabled: false });
 const plain = await context.newPage();
 await plain.goto(url);

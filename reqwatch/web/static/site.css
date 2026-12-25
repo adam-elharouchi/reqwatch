@@ -104,9 +104,9 @@ h3 { font-size: var(--text-title); line-height: 1.25; }
 .log__grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: end; gap: var(--space-2xl) var(--space-3xl); }
 .log__total .flap { text-overflow: clip; width: calc(var(--digits) * var(--cell)); margin-top: var(--space-2xl); color: var(--color-accent); font-size: clamp(3.25rem, 8.6vw, 8rem); font-weight: 700; line-height: 1.35; }
 .log__total p { margin-top: var(--space-md); }
-.log table { width: 100%; border-collapse: collapse; }
+.log table { width: 100%; border-collapse: collapse; table-layout: fixed; }
 .log th, .log td { padding: var(--space-md) 0; border-top: 1px solid var(--color-board-rule); text-align: left; font-weight: 400; vertical-align: baseline; }
-.log td { padding-left: var(--space-md); text-align: right; font-family: var(--font-outlier); font-weight: 700; white-space: nowrap; }
+.log td { padding-left: var(--space-md); text-align: right; font-family: var(--font-outlier); font-weight: 700; }
 .log tr:last-child > * { border-bottom: 1px solid var(--color-board-rule); }
 
 /* Run it, and the colophon */
