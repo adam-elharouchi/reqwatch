@@ -2,7 +2,8 @@ from datetime import UTC, datetime, timedelta
 
 from psycopg.types.json import Jsonb
 
-from reqwatch.stats import load_stats, render
+from reqwatch.page import render
+from reqwatch.stats import load_board, load_stats
 
 NOW = datetime(2026, 12, 28, 15, tzinfo=UTC)
 HOUR = timedelta(hours=1)
@@ -16,8 +17,8 @@ def insert(conn, table, **values):
 
 
 def test_an_empty_database_still_makes_a_page(conn):
-    page = render(load_stats(conn, 70, NOW))
-    assert page.count("NONE YET") == 3 and "NO RUNS YET" in page
+    page = render(load_stats(conn, 70, NOW), load_board(conn, NOW), ["Example Co"])
+    assert page.count("None yet") == 3 and "Waiting for the first new job" in page
 
 
 def test_totals_and_medians(conn):
@@ -88,6 +89,45 @@ def test_totals_and_medians(conn):
     assert (stats.postings, stats.subscribers, stats.digests) == (4, 1, 2)
     assert stats.alert_latency == 3 * HOUR
     assert stats.discovery_delay == 2 * HOUR
-    page = render(stats)
-    assert "10:00 · 1 BOARD FAILED" in page and "DEC 28, 2026 · 10:00 ET" in page
-    assert "@" not in page
+    page = render(stats, load_board(conn, NOW), ["A"])
+    assert "Dec 28, 10:00 ET, 1 board failed" in page
+    assert "jobs seen since December 28, 2026" in page
+    assert "example.com" not in page  # no subscriber address
+
+
+def test_board_shows_each_companys_newest_open_job(conn):
+    run = insert(conn, "runs", started_at=NOW, finished_at=NOW, status="ok")
+
+    def company(name, baseline):
+        return insert(conn, "companies", name=name, ats="ashby", token=name, baseline_at=baseline)
+
+    def posting(owner, title, seen, **changes):
+        values = dict(
+            company_id=owner,
+            external_id=title,
+            title=title,
+            title_normalized=title,
+            url="https://example.com",
+            location_raw="l",
+            location_key="l",
+            location_buckets=["NYC"],
+            family="FINANCE",
+            level="MID",
+            first_seen_at=seen,
+            first_seen_run_id=run,
+            last_seen_at=seen,
+        )
+        insert(conn, "postings", **(values | changes))
+
+    old, joined = company("Old", NOW - 900 * HOUR), company("Joined", NOW - 2 * HOUR)
+    quiet = company("Quiet", NOW - 900 * HOUR)
+    posting(old, "older", NOW - 5 * HOUR)
+    posting(old, "newest", NOW - HOUR)
+    posting(old, "closed", NOW, closed_at=NOW)
+    posting(old, "already up", NOW, is_baseline=True)
+    posting(joined, "from the first run", NOW - 2 * HOUR)
+    posting(quiet, "days ago", NOW - 60 * HOUR)
+
+    board = load_board(conn, NOW)
+    assert [a.title for a in board.arrivals] == ["newest", "from the first run", "days ago"]
+    assert board.fresh == {"Old"}

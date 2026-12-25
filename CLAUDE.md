@@ -105,8 +105,9 @@ reqwatch/
 │   ├── match.py                  # subscriber filters × new postings (pure)
 │   ├── digest/                   # slots.py, build.py, render.py (pure), send.py, deliver.py
 │   ├── db/                       # migrations/, migrate.py, queries
-│   ├── stats.py                  # builds the static stats page for GitHub Pages
-│   ├── web/static/               # stats page CSS and fonts; no web app in this version
+│   ├── stats.py                  # numbers and newest jobs for the public page
+│   ├── page.py                   # fills in the public page (pure)
+│   ├── web/                      # page.html, static/ (CSS, JS, fonts); no web app in this version
 │   └── eval.py                   # classifier accuracy against titles.json
 ├── tests/
 │   ├── unit/
@@ -133,12 +134,12 @@ python -m reqwatch.ingest --once --no-email  # save, never send
 python -m reqwatch.digest --preview          # write the last 48 h as a digest to preview/, send nothing
 python -m reqwatch.digest --to-self          # send the due digest now, without a new ingest
 python -m reqwatch.subscribers unsubscribe ADDRESS
-python -m reqwatch.stats site                # build the static stats page into site/
+python -m reqwatch.stats site                # build the public page into site/
 python -m reqwatch.eval                      # classifier accuracy vs titles.json
 # flask --app reqwatch.web.app run --port 5002   # not in this version
 pytest
 ruff check . && ruff format --check .
-npm run shots                                # screenshots/{390,1440}-stats.png, {390,640}-digest.png
+npm run shots                                # check the page, then screenshots/{390,1440}-site.png, {390,640}-digest.png
 ```
 CI runs on every push: ruff, pytest (Postgres service container), and `python -m reqwatch.eval` (family and level scored separately; fails if either is below 90%). CI makes zero network calls; adapters are tested against committed fixtures.
 
@@ -150,7 +151,7 @@ CI runs on every push: ruff, pytest (Postgres service container), and `python -m
 - **Email budget.** Resend's free plan allows 100 emails/day and 3,000/month, counting confirmations. The sender refuses to send once the day's count reaches `EMAIL_DAILY_CAP` (default 90) and logs the skipped sends. Never retry a send without an idempotency key.
 - **Sending domain.** Resend only delivers to other people from a verified domain. This version uses `onboarding@resend.dev`, which reaches Adam only (ADR-0002).
 - **Consent.** Nobody gets a digest without `confirmed_at`. While Adam is the only reader, it is filled in by hand and unsubscribing uses a `mailto:` address in the footer and the `List-Unsubscribe` header (ADR-0006). **Required before a second subscriber:** a clicked confirmation link, and one-click unsubscribe that takes effect immediately with no login.
-- **Privacy.** Store only an email address, filters, and send events. After an unsubscribe, keep only a keyed hash of the address (ADR-0005). The stats page shows totals only and never an address. Never log full addresses; log a hash. Never commit anyone's address but Adam's.
+- **Privacy.** Store only an email address, filters, and send events. After an unsubscribe, keep only a keyed hash of the address (ADR-0005). The public page shows totals and public job postings, never a filter and never an address. Never log full addresses; log a hash. Never commit anyone's address but Adam's.
 - **Secrets** live in env vars only. `.env` is gitignored; `.env.example` is committed.
 
 ---
@@ -158,34 +159,15 @@ CI runs on every push: ruff, pytest (Postgres service container), and `python -m
 ## Design system (read before writing any template)
 
 ### The anchor
-**Site = the classifieds column of a broadsheet newspaper.** Narrow columns, small-caps section heads, dense listings, a dateline on everything. Three adjectives: **dense, dated, plain.**
+**Site = the arrivals board at an airport** (Adam, 2026-12-24: no newspaper look, be creative). A new job landing is an arrival. Orange field, pale sky, dark split-flap board of real jobs. Three adjectives: **bright, exact, awake.**
 **Email = a wire bulletin.** Text-first: the plain-text part must read well on its own. The HTML part is a single column with listings as rows.
 
 ### Tokens (`reqwatch/web/static/tokens.css`)
-```css
-:root {
-  --paper: #f6f3ea;
-  --ink: #161616;
-  --graphite: #6b675d;
-  --rule: #d8d1c0;
-  --accent: #0b5d3b;            /* links, the "FIRST SEEN" stamp, focus */
-  --stale: #8a6d1f;             /* postings older than 24 h */
+The file is the source of truth. Roles: `--color-field` (windsock orange), `--color-paper-2` (sky), `--color-paper` (page), `--color-ink` (text and board), `--color-flap` / `--color-flap-ink` (board cells). Spacing uses `--space-*`; corners are square.
 
-  --font-body: "Source Serif 4", Georgia, serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+Faces: B612 for everything, B612 Mono for flaps, figures and code, self-hosted from `@fontsource` with no Google Fonts request. **Email exception:** email clients don't load web fonts, so email uses Georgia and a monospace stack with inline styles only.
 
-  --text-xs: 0.75rem; --text-sm: 0.875rem; --text-md: 1rem;
-  --text-lg: 1.25rem; --text-xl: 1.75rem;
-  --tracking-label: 0.08em;
-
-  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 24px; --s-6: 32px; --s-7: 48px;
-  --radius: 0;
-  --hairline: 1px solid var(--rule);
-}
-```
-Self-host the two fonts from `@fontsource` files copied into `static/`, with no Google Fonts request. **Email exception:** email clients don't load web fonts, so email uses Georgia and a monospace stack with inline styles only.
-
-### Listing format (site preview and email)
+### Listing format (email)
 ```
 DATA & ANALYTICS · NEW GRAD
 Analyst, Strategy & Operations — Ramp
@@ -194,17 +176,18 @@ New York, NY · FIRST SEEN 47 MIN AGO · Ashby
 Postings older than 24 h when sent show `FIRST SEEN 2 D AGO` in `--stale`. Reposts carry `REPOSTED`. A job already more than 24 h old when first seen also shows its publish date: `PUBLISHED DEC 21`. A day with no matches sends nothing; never send an empty digest.
 
 ### Pages
-- **Stats page** (static, GitHub Pages): companies tracked, postings seen, confirmed subscribers, digests sent, median alert latency, median discovery delay, last run. Plain table, no charts.
+- **Landing page** (static, GitHub Pages, rebuilt every run): the 8 newest jobs across all companies, a slider that answers "when would I hear?", every company, three guarantees, the log (postings seen, last run, both medians, digests sent, confirmed subscribers), setup commands. Never show a subscriber's filter or matches.
 - Later, with a web app: `/`, `/confirm/<token>`, `/prefs/<token>`, `/unsubscribe/<token>`. One column, one action each.
 
 ### Copy voice
-Classifieds-terse. `CONFIRM YOUR ADDRESS`, `3 NEW POSTINGS`, `YOU'RE OUT. NO MORE EMAIL.` No exclamation marks, no "🚀", no "We're excited".
+Site: plain sentence case, short. Email: classifieds-terse, `CONFIRM YOUR ADDRESS`, `3 NEW POSTINGS`, `YOU'RE OUT. NO MORE EMAIL.` No exclamation marks, no "🚀", no "We're excited".
 
 ### BANNED — do not produce any of these
 - Inter, Roboto, Arial, system-ui or Poppins as a visible typeface on the site
 - Gradients; purple/indigo; dark-mode "SaaS" hero sections
 - Rounded cards, drop shadows, `border-radius` > 0
-- Charts, KPI tiles, dashboards. The stats page is a table.
+- Charts, KPI tiles, dashboards. The log is one figure and a table.
+- Newspaper styling on the site: cream paper, serifs, small caps, datelines
 - Emoji, icon libraries, spinners, toasts, modals
 - Tracking pixels and third-party analytics scripts
 - Centered body text; gray-50/slate backgrounds

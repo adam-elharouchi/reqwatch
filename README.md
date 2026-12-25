@@ -17,7 +17,11 @@ Boston, MA · FIRST SEEN 47 MIN AGO · Greenhouse
 
 *Sample data. Real digests look the same.*
 
-**Status:** runs locally. The hosted hourly job and email are built but not switched on yet.
+**Live:** [adam-elharouchi.github.io/reqwatch](https://adam-elharouchi.github.io/reqwatch/), rebuilt every hour with the newest jobs.
+
+[<img src="docs/images/site.png" width="720" alt="The Reqwatch landing page: a dark split-flap board of new jobs on an orange background">](https://adam-elharouchi.github.io/reqwatch/)
+
+*Sample data.*
 
 ## How it works
 
@@ -27,7 +31,7 @@ flowchart LR
   ingest --> db[("Postgres")]
   db --> digest["Match and build digest"]
   digest --> resend["Resend"] --> inbox["Inbox"]
-  db --> stats["Stats page<br>GitHub Pages"]
+  db --> stats["Landing page<br>GitHub Pages"]
 ```
 
 - **One format from three.** Each board has its own adapter. Everything after it works on one `Posting` type.
@@ -59,7 +63,7 @@ Change what the digest includes in [`config/subscribers.yaml`](config/subscriber
 | `python -m reqwatch.ingest --once --dry-run` | Read every board and print counts, without saving |
 | `python -m reqwatch.eval` | Score the classifier on 100 labeled titles |
 | `pytest` | Run the tests; the database ones need the Postgres container |
-| `npm install && npm run shots` | Screenshot the email and the stats page |
+| `npm install && npm run shots` | Check the landing page, then screenshot it and the email |
 
 ## Switch on the hourly job and email
 
@@ -72,7 +76,7 @@ Change what the digest includes in [`config/subscribers.yaml`](config/subscriber
 - Reads only the public JSON feeds that companies publish through Greenhouse, Lever and Ashby. One request per company per run, at most one per second. No scraping, no logins.
 - Stores job titles, locations, links and dates. Job descriptions are not stored.
 - Stores a subscriber's address, filters and what was sent to them. After an unsubscribe only a keyed hash of the address is kept, so it can't be added again.
-- No tracking pixels and no click tracking. The stats page shows totals only.
+- No tracking pixels and no click tracking. The landing page shows totals and public postings, never anyone’s filter.
 
 ## Known limits
 

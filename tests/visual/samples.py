@@ -1,4 +1,4 @@
-"""Write a made-up digest and stats page to screenshots/, for `npm run shots`."""
+"""Write a made-up digest and landing page to screenshots/, for `npm run shots`."""
 
 from datetime import UTC, date, datetime, time, timedelta
 from pathlib import Path
@@ -6,7 +6,8 @@ from pathlib import Path
 from reqwatch.digest.build import build_digest
 from reqwatch.digest.slots import Slot
 from reqwatch.match import Listing
-from reqwatch.stats import Stats, write_site
+from reqwatch.page import write_site
+from reqwatch.stats import Arrival, Board, Stats
 
 OUT = Path(__file__).resolve().parent.parent.parent / "screenshots"
 NOW = datetime(2026, 12, 28, 14, 40, tzinfo=UTC)
@@ -52,6 +53,15 @@ SAMPLE = [
     listing(4, "Test Labs", "Junior Data Scientist", "Boston, MA", timedelta(days=2), ats="lever"),
 ]
 
+KINDS = ("Co", "Labs", "Bank", "Health")
+TITLES = [
+    "Data Analyst, New Grad",
+    "Associate, Go-to-Market Analytics and Revenue Operations (2027 Start)",
+    "Product Designer",
+    "Software Engineer, Payments",
+    "Strategy and Operations Associate",
+]
+
 if __name__ == "__main__":
     digest = build_digest(SAMPLE, Slot(date(2026, 12, 28), time(9, 30)), NOW, "admin@example.com")
     assert digest is not None
@@ -59,5 +69,12 @@ if __name__ == "__main__":
     (OUT / "digest.html").write_text(digest.html, encoding="utf-8")
     (OUT / "digest.txt").write_text(digest.text, encoding="utf-8")
     hours = timedelta(hours=1)
-    sample = Stats(70, 20463, 1, 6, 3 * hours + timedelta(minutes=10), 9 * hours, NOW, "partial", 1)
-    write_site(sample, OUT / "site")
+    latency = 3 * hours + timedelta(minutes=10)
+    stats = Stats(12, 20463, 1, 6, latency, 9 * hours, NOW, "partial", 1, NOW - 90 * hours)
+    companies = [f"{first} {last}" for first in ("Example", "Sample", "Test") for last in KINDS]
+    jobs = zip(companies, TITLES * 2, strict=False)
+    arrivals = [
+        Arrival(name, title, "Boston, MA", "https://example.com/jobs/1", NOW - i * hours)
+        for i, (name, title) in enumerate(jobs)
+    ]
+    write_site(stats, Board(arrivals, frozenset(companies[:5])), companies, OUT / "site")

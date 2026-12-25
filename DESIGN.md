@@ -273,7 +273,8 @@ A pipeline in GitHub Actions that emails Adam twice a day. There is no web app, 
 3. **Decided — two medians, no target:**
    - Alert latency: sent − first seen, over the last 7 days.
    - Discovery delay: first seen − published, without first-run postings. Lever only gives a creation date, so its part is less exact.
-4. **Decided — stats page:** a static table on GitHub Pages, rebuilt every run: companies tracked, postings seen, confirmed subscribers, digests sent, both medians, last run. Totals only, never split by subscriber, filter or family.
+4. **Decided — public page:** a static page on GitHub Pages, rebuilt every run: companies tracked, postings seen, confirmed subscribers, digests sent, both medians, last run. Totals only, never split by subscriber, filter or family.
+   - **Changed 2026-12-24:** it is now a landing page styled as an airport arrivals board. It also shows the newest job from each of 8 companies. These are public postings picked across all companies, never by a subscriber's filter.
 
 ---
 

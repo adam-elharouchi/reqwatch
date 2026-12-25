@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reqwatch: the arrivals board for new jobs</title>
+<meta name="description" content="Reqwatch checks $companies company job boards every hour and emails what’s new.">
+<meta name="theme-color" content="#f6743a">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="site.css">
+<script src="site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="container nav">
+<a class="wordmark" href="./" aria-label="Reqwatch, home">Reqwatch</a>
+<nav aria-label="Main"><a class="quiet" href="$repo">Code on GitHub</a></nav>
+</div></header>
+<main id="main">
+<div class="hall">
+<div class="container">
+<h1>Be there when the job lands</h1>
+<div class="pitch">
+<p class="lead">Reqwatch checks $companies company job boards every hour and emails what’s new.</p>
+<div class="actions"><a class="btn" href="#run">Run your own</a><a class="quiet" href="#when">When would I hear?</a></div>
+</div>
+<section class="board" aria-label="Newest jobs">
+<div class="board__head" aria-hidden="true"><span>Spotted</span><span>Company</span><span>Job</span><span>Where</span></div>
+<ul>
+$board
+</ul>
+</section>
+</div>
+</div>
+
+<section id="when" class="when">
+<div class="container">
+<h2>Drag the hour it gets posted</h2>
+<p class="lead">Boards are read at 33 minutes past. Emails go out twice a day.</p>
+<dl class="clocks">
+<div><dt>Posted</dt><dd><time id="t-posted"><span class="flap">13</span><span class="flap">15</span></time><small>by the company</small></dd></div>
+<div><dt>Spotted</dt><dd><time id="t-spotted"><span class="flap">13</span><span class="flap">33</span></time><small>by the next hourly check</small></dd></div>
+<div class="last"><dt>Emailed</dt><dd><time id="t-emailed"><span class="flap">16</span><span class="flap">33</span></time><small><span id="n-emailed">the same day</span>, <span id="n-wait">3 h 18 min</span> later</small></dd></div>
+</dl>
+<div class="dial">
+<label for="posted">Time posted, Eastern</label>
+<input id="posted" type="range" min="0" max="1435" step="5" value="795">
+<p class="hours" aria-hidden="true"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></p>
+</div>
+</div>
+</section>
+
+<section class="names">
+<div class="container">
+<div class="split">
+<h2>$companies boards, read once an hour</h2>
+<p class="lead">$fresh_line</p>
+</div>
+<ul>
+$names
+</ul>
+</div>
+</section>
+
+<section class="rules">
+<div class="container">
+<h2>Three mistakes it won’t make</h2>
+<ol>
+<li><div><h3>Calling a repost new</h3><p>SpaceX republished this chip design job under a new number on December 24. Same title, same city, so it was marked.</p></div>
+<div class="plate"><span class="flap">8999754002</span><b>Repost</b></div></li>
+<li><div><h3>Trusting an empty board</h3><p>If a board that had jobs suddenly shows none, it’s treated as broken. A job closes after three clean checks without it.</p></div>
+<div class="plate"><span class="flap">0 jobs</span><b>Nothing closed</b></div></li>
+<li><div><h3>Sending an email twice</h3><p>Each email is saved before it’s sent. After a crash, the retry carries the same key, so it’s delivered once.</p></div>
+<div class="plate"><span class="flap">Retry, same key</span><b>Sent once</b></div></li>
+</ol>
+</div>
+</section>
+
+<section class="log">
+<div class="container">
+<h2>The log so far</h2>
+<div class="log__grid">
+<div class="log__total"><span class="flap" style="--digits: $digits">$postings</span><p class="lead">$since_line</p></div>
+<table>
+<tbody>
+$log
+</tbody>
+</table>
+</div>
+</div>
+</section>
+
+<section id="run" class="run">
+<div class="container run__grid">
+<div>
+<h2>Run your own board</h2>
+<p class="lead">Email sign-ups aren’t open. The code is, and it needs no accounts to run.</p>
+<a class="btn" href="$repo#run-it">Open the setup guide</a>
+</div>
+<pre tabindex="0" aria-label="Setup commands"><code>git clone $repo
+cd reqwatch
+docker compose up -d --wait db
+python3.13 -m venv .venv
+source .venv/bin/activate
+pip install -e ".[dev]"
+cp .env.example .env
+python -m reqwatch.db.migrate
+python -m reqwatch.ingest --once --no-email</code></pre>
+</div>
+</section>
+
+</main>
+<footer class="colophon">
+<div class="container">
+<p>Reqwatch reads the public job feeds companies publish through Greenhouse, Lever and Ashby. It isn’t affiliated with any company listed here. Set in B612, a typeface made for Airbus cockpit screens.</p>
+<a class="quiet" href="$repo">Code on GitHub</a>
+</div>
+</footer>
+</body>
+</html>
